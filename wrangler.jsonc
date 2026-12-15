@@ -5,6 +5,9 @@
   // Cloudflare ダッシュボード上の Worker 名と一致させる必要があります
   "name": "wit-hub",
   "compatibility_date": "2026-12-15",
+  // 独自ドメイン（DNS は同じ Cloudflare アカウントで管理）。デプロイ時に DNS レコードと SSL 証明書が自動で作られます。
+  // src/config/site.ts の url と一致させてください
+  "routes": [{ "pattern": "withub.jp", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     // /about → /about/ へリダイレクト（Astro の trailingSlash: 'always' に合わせる）

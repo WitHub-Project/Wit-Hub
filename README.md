@@ -50,15 +50,17 @@ Node.js **22.23.4 以上**が必要です（`.node-version` で 22 系を指定�
    | 本番ブランチ | `main` |
 
 4. 以降は `main` に push するたびに、自動でビルド・デプロイされます
-5. 初回デプロイ後に表示される `https://wit-hub.<サブドメイン>.workers.dev` を、`src/config/site.ts` の `url` に設定して push します（独自ドメインを使う場合は次項）
+5. 本番 URL は独自ドメイン `https://withub.jp` です（次項）。`https://wit-hub.withub-pro.workers.dev` でも同じ内容が見えますが、canonical は `withub.jp` を指します
 
 Node.js は `.node-version`（22 系）で指定しています。
 
 ### 独自ドメイン
 
-1. ドメインを Cloudflare の DNS で管理している状態で、Worker の **設定 → ドメインとルート → 追加 → カスタムドメイン** から登録
-2. `src/config/site.ts` の `url` をそのドメインに書き換えて push
-3. 検索エンジンに同じ内容が 2 か所で見えないよう、同じ画面で `workers.dev` のルートを無効にします（または `wrangler.jsonc` に `"workers_dev": false` を追加）
+`withub.jp`（DNS は同じ Cloudflare アカウントで管理）を、`wrangler.jsonc` の `routes` でカスタムドメインとして設定しています。デプロイ時に DNS レコードと SSL 証明書は Cloudflare が自動で作ります。
+
+- ドメインを変えるときは、`wrangler.jsonc` の `routes` と `src/config/site.ts` の `url` を両方書き換えて push します（ダッシュボードではなくファイル側で管理します）
+- `www.withub.jp` は未設定です。使う場合は `routes` に追加し、`withub.jp` へのリダイレクトルールを作ってください
+- `workers.dev` の URL を止めたい場合は `wrangler.jsonc` に `"workers_dev": false` を追加します（ブランチごとのプレビュー URL への影響を確認してから）
 
 ### 補足
 
