@@ -1,0 +1,112 @@
+---
+/** 右カラム追従サイドバー：人気記事ランキング（01〜05）・広告枠・公開プロダクト・設計原則カード */
+import { Image } from 'astro:assets';
+import AdSlot from './AdSlot.astro';
+import Icon from './Icon.astro';
+import Thumb from './Thumb.astro';
+import { getArticles, rankArticles, articleUrl } from '../lib/articles';
+import { PRODUCTS } from '../data/products';
+import { formatDate } from '../lib/format';
+
+const ranking = rankArticles(await getArticles(), 5);
+---
+
+<aside class="space-y-10 lg:sticky lg:top-24" aria-label="サイドバー">
+  <AdSlot slot="sidebarTop" format="rectangle" class="!my-0" />
+
+  <section aria-labelledby="sidebar-ranking">
+    <div class="section-rule pb-2.5 mb-1 flex items-baseline justify-between">
+      <h2 id="sidebar-ranking" class="font-serif-jp text-[16px] font-bold text-ink tracking-tight">人気記事ランキング</h2>
+      <span class="text-[10px] tracking-[0.16em] uppercase text-faint" aria-hidden="true">Ranking</span>
+    </div>
+    <ol class="divide-y divide-line-soft">
+      {
+        ranking.map((a, i) => (
+          <li>
+            <a href={articleUrl(a)} class="py-3.5 flex items-start gap-3.5 group">
+              <span
+                class:list={[
+                  'font-serif-jp font-bold text-[22px] leading-none w-7 shrink-0 tabular-nums mt-0.5',
+                  i === 0 ? 'text-orange' : i < 3 ? 'text-teal' : 'text-[#b5b0a6]',
+                ]}
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="text-[12.5px] font-bold text-ink group-hover:text-teal leading-[1.48] mb-1 line-clamp-3 transition-colors">
+                  {a.data.title}
+                </span>
+                <span class="block text-[10px] text-faint tabular-nums">
+                  {a.data.category} · {formatDate(a.data.publishedAt)}
+                </span>
+              </span>
+              <span class="w-[72px] aspect-[1.91/1] shrink-0 overflow-hidden bg-[#f0eee8] mt-0.5 block">
+                <Thumb src={a.data.image} alt="" widths={[144]} sizes="72px" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="sidebar-products">
+    <div class="section-rule pb-2.5 mb-1 flex items-baseline justify-between">
+      <h2 id="sidebar-products" class="font-serif-jp text-[16px] font-bold text-ink">公開プロダクト</h2>
+      <a href="/products/" class="text-[11px] font-bold text-teal hover:text-orange transition-colors">一覧へ &rarr;</a>
+    </div>
+    <ul class="divide-y divide-line-soft">
+      {
+        PRODUCTS.map((p) => (
+          <li class="py-3.5 flex items-center gap-3.5 group">
+            <a
+              href={`/products/${p.id}/`}
+              class="w-11 h-11 shrink-0 border border-line bg-white p-1.5 flex items-center justify-center group-hover:border-teal transition-colors"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <Image src={p.icon} alt="" width={64} height={64} class="w-full h-full object-contain" />
+            </a>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[10px] font-bold text-orange">{p.shortLabel}</span>
+                <span class="text-[10px] text-faint">· {p.status}</span>
+              </div>
+              <a href={`/products/${p.id}/`} class="text-[13px] font-bold text-ink group-hover:text-teal block truncate transition-colors">
+                {p.name}
+              </a>
+              <p class="text-[11px] text-[#6b6f76] truncate mt-0.5">{p.tagline}</p>
+            </div>
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.name}を開く（外部サイト）`}
+              class="p-1.5 text-faint hover:text-teal shrink-0 transition-colors"
+            >
+              <Icon name="arrow-up-right" class="w-4 h-4" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="bg-paper border-l-[3px] border-teal p-5" aria-labelledby="sidebar-policy">
+    <div class="text-[10px] font-bold tracking-[0.14em] text-orange uppercase mb-1.5" aria-hidden="true">Editorial Policy</div>
+    <h2 id="sidebar-policy" class="font-serif-jp text-[15px] font-bold text-ink mb-2">Wit-Hubの設計原則</h2>
+    <p class="text-xs text-[#585c63] leading-[1.8] mb-3.5">
+      機微な家計・介護データを扱うツールはブラウザ内完結を基本とし、記事では実際の開発・運用で得た一次情報と、計算や集計の前提条件を明示して発信しています。
+    </p>
+    <div class="flex items-center gap-3 text-[11px] font-bold">
+      <a href="/about/" class="text-teal hover:text-orange transition-colors">運営者情報</a>
+      <span class="text-[#d6d2c9]" aria-hidden="true">/</span>
+      <a href="/disclaimer/" class="text-teal hover:text-orange transition-colors">免責事項</a>
+      <span class="text-[#d6d2c9]" aria-hidden="true">/</span>
+      <a href="/privacy/" class="text-teal hover:text-orange transition-colors">プライバシー</a>
+    </div>
+  </section>
+
+  <AdSlot slot="sidebarBottom" format="vertical" class="!my-0" />
+</aside>

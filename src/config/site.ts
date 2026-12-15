@@ -1,0 +1,97 @@
+/**
+ * Wit-Hub サイト全体の設定（ここだけ書き換えれば全ページに反映されます）
+ *
+ * 公開前に必ず確認する項目には ★ を付けています。
+ */
+
+export const SITE = {
+  /** ★ 本番URL（末尾スラッシュなし）。独自ドメインを Cloudflare Pages に接続したらここを変更してください。
+   *  canonical / OGP / sitemap / robots.txt / RSS / JSON-LD がすべてこの値から生成されます。 */
+  url: 'https://wit-hub.pages.dev',
+
+  name: 'Wit-Hub',
+  tagline: '知恵とデータで、日常の判断を研ぎ澄ます。',
+  title: 'Wit-Hub — 知恵とデータで、日常の判断を研ぎ澄ます。',
+  description:
+    'Wit-Hubは、端末内完結のプライバシー設計と実データ分析を軸に、介護・不動産・ゲーム分析の実用Webプロダクトと一次技術解説を届けるプロダクトハブ＆メディアです。',
+  lang: 'ja',
+  locale: 'ja_JP',
+  themeColor: '#0f4c63',
+  /** 共有時の既定OGP画像（public/ 配下） */
+  defaultOgImage: '/og-default.jpg',
+  /** サイト開設日（JSON-LD・運営者情報で使用） */
+  foundingDate: '2026-12-07',
+
+  /** 運営者情報（/about/ と JSON-LD で使用） */
+  operator: {
+    /** 運営者名（ハンドルネーム可） */
+    name: 'みのまこ',
+    /** 記事の既定著者表記 */
+    editorialName: 'Wit-Hub 編集部',
+  },
+
+  /** note 連携 */
+  note: {
+    url: 'https://note.com/minomako39',
+    rss: 'https://note.com/minomako39/rss',
+    handle: 'minomako39',
+  },
+
+  /** ★ お問い合わせフォームの送信先（Formspree など POST を受け付けるエンドポイント）
+   *  例: 'https://formspree.io/f/xxxxxxxx'
+   *  空のままだとフォームは「準備中」表示になり、送信ボタンは無効になります。 */
+  contactFormEndpoint: '',
+
+  /** ★ Google AdSense のパブリッシャーID（例: 'ca-pub-1234567890123456'）
+   *  設定すると <head> に AdSense コードと所有権確認メタタグが出力され、ads.txt も自動生成されます。
+   *  → 審査申請はこの状態でデプロイしてから行います。 */
+  adsenseClientId: '',
+
+  /** ★ 広告ユニットのスロットID（審査承認後に AdSense 管理画面で作成して貼り付け）
+   *  adsenseClientId とスロットIDの両方が入った枠だけがHTMLに出力されます（空枠は出しません）。 */
+  adSlots: {
+    /** トップ：記事エリア上部ビルボード */
+    homeBillboard: '',
+    /** トップ：ピックアップ下のインフィード */
+    homeInFeed: '',
+    /** サイドバー上部 */
+    sidebarTop: '',
+    /** サイドバー下部（追従） */
+    sidebarBottom: '',
+    /** 記事：目次直下 */
+    articleTop: '',
+    /** 記事：本文中盤（2つ目のH2見出しの直前に自動挿入） */
+    articleMid: '',
+    /** 記事：本文末尾 */
+    articleEnd: '',
+  },
+
+  /** アクセス解析（任意）：GA4 の測定ID（例: 'G-XXXXXXXXXX'）。空なら読み込みません。
+   *  Cloudflare Web Analytics を使う場合はダッシュボードで有効化するだけでコード変更は不要です。 */
+  gaMeasurementId: '',
+
+  /** 人気記事ランキング（サイドバー 01〜05）の並び順。記事ファイル名（拡張子なし）で指定。
+   *  足りない分は新着順で補完されます。 */
+  popularArticles: [
+    'brawl-lab-data-pipeline',
+    'why-local-first-tools',
+    'landlord-simulation-model',
+    'yorisoi-note-local-ai',
+    'withub-site-launch',
+  ],
+} as const;
+
+export type AdSlotKey = keyof typeof SITE.adSlots;
+
+/** 広告が有効か（クライアントIDが設定済みか） */
+export const adsEnabled = (): boolean => /^ca-pub-\d{10,20}$/.test(SITE.adsenseClientId);
+
+/** 指定スロットの広告ユニットを出力してよいか */
+export const adSlotId = (key: AdSlotKey): string | null => {
+  if (!adsEnabled()) return null;
+  const id = SITE.adSlots[key];
+  return id && /^\d{6,}$/.test(id) ? id : null;
+};
+
+/** 相対パスを本番の絶対URLに変換 */
+export const absoluteUrl = (path: string): string => new URL(path, SITE.url + '/').toString();

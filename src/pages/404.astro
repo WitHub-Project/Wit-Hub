@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { PRODUCTS } from '../data/products';
+---
+
+<BaseLayout title="ページが見つかりません" description="お探しのページは見つかりませんでした。" noindex disableAds>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-20 text-center">
+    <p class="font-serif-jp text-6xl font-bold text-teal mb-4">404</p>
+    <h1 class="font-serif-jp text-2xl font-bold text-ink mb-3">ページが見つかりません</h1>
+    <p class="text-sm text-muted leading-relaxed mb-8">
+      お探しのページは移動または削除された可能性があります。<br />トップページや記事一覧からお探しください。
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+      <a href="/" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-teal text-white text-sm font-bold hover:bg-teal-deep transition-colors">
+        トップページへ <Icon name="arrow-right" class="w-4 h-4 text-orange-soft" />
+      </a>
+      <a href="/articles/" class="px-5 py-2.5 border border-line text-sm font-bold text-ink hover:border-teal">記事一覧</a>
+      <a href="/products/" class="px-5 py-2.5 border border-line text-sm font-bold text-ink hover:border-teal">プロダクト一覧</a>
+    </div>
+    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-subtle">
+      {PRODUCTS.map((p) => <li><a href={`/products/${p.id}/`} class="hover:text-teal underline">{p.name}</a></li>)}
+    </ul>
+  </div>
+</BaseLayout>

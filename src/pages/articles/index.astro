@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import FeedList from '../../components/FeedList.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles, articleUrl } from '../../lib/articles';
+import { getNotes } from '../../data/notes';
+import { mixFeed } from '../../lib/feed';
+import { SITE, absoluteUrl } from '../../config/site';
+
+const articles = await getArticles();
+const notes = await getNotes();
+const feed = mixFeed(articles, notes);
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: '記事一覧', path: '/articles/' },
+];
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Wit-Hub 記事一覧',
+    url: absoluteUrl('/articles/'),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: articles.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: absoluteUrl(articleUrl(a)),
+        name: a.data.title,
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="記事一覧"
+  description="Wit-Hubの独自記事（プロダクトの設計思想・データ集計・ローカルAI検証などの一次技術解説）と、noteで連載中のAI・技術トレンド記事をまとめたアーカイブです。"
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-8 min-w-0">
+        <div class="border-b-2 border-teal pb-4 mb-6">
+          <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-2">記事一覧</h1>
+          <p class="text-[13px] sm:text-sm text-muted leading-relaxed">
+            プロダクトの設計思想・データ集計・ローカルAI検証などのWit-Hub独自記事と、noteで連載中のAI・技術トレンド記事をまとめています。
+            <span class="inline-flex items-center gap-0.5 font-bold text-ink">note <Icon name="arrow-up-right" class="w-3 h-3 text-teal" /></span>
+            の付いた記事は外部サイト（note）で開きます。
+          </p>
+        </div>
+
+        <FeedList items={feed} titleTag="h2" />
+
+        <div class="mt-8 bg-paper border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-[13px] text-muted leading-relaxed">
+            最新AIモデルや技術トレンドの速報レビューは、noteで継続的に公開しています。
+          </p>
+          <a
+            href={SITE.note.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-teal text-white text-xs font-bold hover:bg-teal-deep transition-colors"
+          >
+            noteを開く <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange-soft" />
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4">
+        <Sidebar />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

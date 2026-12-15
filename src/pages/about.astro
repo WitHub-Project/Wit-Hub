@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Icon from '../components/Icon.astro';
+import { PRODUCTS } from '../data/products';
+import { SITE, absoluteUrl } from '../config/site';
+import { formatDateLong } from '../lib/format';
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: '運営者情報', path: '/about/' },
+];
+const jsonLd = [
+  {
+    '@type': 'AboutPage',
+    name: 'Wit-Hubについて（運営者情報）',
+    url: absoluteUrl('/about/'),
+    about: { '@id': `${SITE.url}/#organization` },
+  },
+];
+---
+
+<BaseLayout
+  title="Wit-Hubとは（運営者情報）"
+  description="Wit-Hubの運営方針・3つの設計原則・運営者プロフィール・お問い合わせ窓口をご案内します。端末内完結と実データ分析を軸に、実用Webプロダクトと一次技術解説を発信しています。"
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <article class="lg:col-span-8 min-w-0 border border-line bg-white p-6 sm:p-10 page-prose">
+        <p class="!mb-1 text-[11px] font-bold tracking-[0.16em] text-orange uppercase" aria-hidden="true">About Wit-Hub</p>
+        <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-5">Wit-Hubについて</h1>
+        <p class="font-serif-jp !text-lg !text-teal font-bold">{SITE.tagline}</p>
+        <p>
+          Wit-Hub（ウィットハブ）は、日常の意思決定から専門領域のサポートまで「考えるための道具」をWebアプリとして開発・公開し、その設計思想やデータ活用の知見を記事として発信するプロダクトハブ＆メディアです。
+        </p>
+        <p>
+          ゲームの戦績分析、不動産投資のシミュレーション、認知症ケアの声かけ支援——一見ばらばらな分野ですが、どれも「迷ったときに、データやAIという道具で冷静な判断を支えたい」という同じ動機から生まれました。Wit-Hubは、そうしたプロダクトを一覧で見渡せる拠点であり、設計の裏側やアップデート情報を丁寧に残していく場所です。
+        </p>
+
+        <h2 id="principles">3つの設計原則</h2>
+        <h3>1. 端末内完結・プライバシー配慮</h3>
+        <p>
+          家計や介護など機微な情報を扱うツールは、外部サーバーにデータを送らずブラウザ内で完結させます。入力内容を「預からない」構造にすることで、情報漏えいのリスクを設計段階で取り除きます。
+        </p>
+        <h3>2. 根拠のある数字と透明性</h3>
+        <p>
+          集計期間・件数・計算の前提条件をできるだけ公開し、数字の読み違いを防ぎます。ツールの結果は判断材料のひとつであり、結論を押し付けないことを大切にしています。
+        </p>
+        <h3>3. 登録不要ですぐ使える軽やかさ</h3>
+        <p>
+          開いた瞬間に試せるシンプルさと表示速度を重視しています。アカウント登録やアプリのインストールを求めず、必要なときに必要なだけ使える道具を目指します。
+        </p>
+
+        <h2 id="editorial-policy">記事の編集方針</h2>
+        <ul>
+          <li>記事は、Wit-Hubのプロダクトを実際に設計・開発・運用する中で得た経験と検証にもとづいて執筆します。</li>
+          <li>数値を示す場合は、集計期間や前提条件をあわせて記載します。一般的な制度や手法の解説は、執筆時点の情報であることに留意してお読みください。</li>
+          <li>投資・税務・医療・介護など専門的な判断が必要な話題では、専門家への相談をおすすめし、断定的な助言は行いません。</li>
+          <li>誤りに気づいた場合は速やかに訂正し、更新日を明記します。お気づきの点は<a href="/contact/">お問い合わせ</a>からお知らせください。</li>
+          <li>最新AIモデルや技術トレンドの速報的な検証はnoteで、プロダクトの使い方・計算ロジックの解説・開発ログといったストック型の記事はWit-Hubで発信しています。</li>
+        </ul>
+
+        <h2 id="products">公開中のプロダクト</h2>
+        <ul class="!list-none !pl-0 space-y-3">
+          {
+            PRODUCTS.map((p) => (
+              <li class="flex items-start gap-3 !mb-0">
+                <span class="w-10 h-10 border border-line bg-white p-1 shrink-0 flex items-center justify-center mt-1">
+                  <Image src={p.icon} alt="" width={48} height={48} class="w-full h-full object-contain" />
+                </span>
+                <span>
+                  <a href={`/products/${p.id}/`} class="font-bold">
+                    {p.name}
+                  </a>
+                  （{p.shortLabel}・{p.status}）
+                  <br />
+                  <span class="text-[13px] text-muted">{p.summary}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2 id="operator">運営者情報</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <tbody>
+              <tr>
+                <th class="w-32 sm:w-40 bg-paper border border-line px-3 py-2.5 text-left align-top">サイト名</th>
+                <td class="border border-line px-3 py-2.5">{SITE.name}（ウィットハブ）</td>
+              </tr>
+              <tr>
+                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">URL</th>
+                <td class="border border-line px-3 py-2.5 break-all">{SITE.url}/</td>
+              </tr>
+              <tr>
+                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">運営者</th>
+                <td class="border border-line px-3 py-2.5">{SITE.operator.name}（{SITE.operator.editorialName}）</td>
+              </tr>
+              <tr>
+                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">開設日</th>
+                <td class="border border-line px-3 py-2.5">{formatDateLong(new Date(`${SITE.foundingDate}T00:00:00+09:00`))}</td>
+              </tr>
+              <tr>
+                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">発信テーマ</th>
+                <td class="border border-line px-3 py-2.5">Webプロダクト開発、データ分析、端末内AI、介護・不動産・ゲーム分野の実用ツール</td>
+              </tr>
+              <tr>
+                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">お問い合わせ</th>
+                <td class="border border-line px-3 py-2.5"><a href="/contact/">お問い合わせフォーム</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="profile">運営者プロフィール</h2>
+        <p>
+          AI・Web開発・ロボティクス（ROS 2など）を中心に、新しい技術を実際に試して形にすることをテーマに活動しています。チームでのロボット制作のほか、AI・Unity・Blender・Webサイト制作など幅広い分野に取り組み、最新AIモデルの検証記事をnoteで継続的に発信しています。
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a
+            href={SITE.note.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="!no-underline px-4 py-2 border border-[#cfd4dc] !text-ink text-xs font-bold hover:border-teal inline-flex items-center gap-1"
+          >
+            <span>note（{SITE.note.handle}）</span>
+            <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange" />
+          </a>
+          <a href="/contact/" class="!no-underline px-4 py-2 bg-teal !text-white text-xs font-bold hover:bg-teal-deep">お問い合わせはこちら</a>
+        </div>
+
+        <h2 id="policies">各種ポリシー</h2>
+        <ul>
+          <li><a href="/privacy/">プライバシーポリシー</a>（広告配信・アクセス解析・Cookieの取り扱い）</li>
+          <li><a href="/disclaimer/">免責事項</a>（サイト全体および各プロダクトの免責）</li>
+        </ul>
+      </article>
+
+      <div class="lg:col-span-4">
+        <Sidebar />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

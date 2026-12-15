@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { PRODUCTS } from '../../data/products';
+import { absoluteUrl } from '../../config/site';
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: 'プロダクト一覧', path: '/products/' },
+];
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Wit-Hub プロダクト一覧',
+    url: absoluteUrl('/products/'),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: PRODUCTS.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: absoluteUrl(`/products/${p.id}/`),
+        name: p.name,
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="プロダクト一覧"
+  description="Wit-Hubが開発・公開しているWebツールの一覧です。ゲーム分析「ブロラボ」、不動産投資シミュレーター「大家さんになる前に」、認知症ケアの声かけ支援「寄り添いノート」の特徴と免責事項をまとめています。"
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="border-b-2 border-teal pb-4 mb-8">
+      <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-2">Wit-Hub プロダクト一覧</h1>
+      <p class="text-sm text-muted leading-relaxed">
+        端末内完結のプライバシー配慮や実データ分析を軸に開発したWebツール群です。いずれも無料・登録不要でお使いいただけます。各ツールの詳細ページでは、計算・集計の前提と免責事項を確認できます。
+      </p>
+    </div>
+
+    <ul class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {
+        PRODUCTS.map((p) => (
+          <li>
+            <article class="h-full bg-white border border-line hover:border-teal transition-colors flex flex-col justify-between">
+              <div class="p-5">
+                <div class="flex items-center gap-3.5 mb-4">
+                  <div class="w-14 h-14 border border-line bg-white p-1.5 shrink-0 flex items-center justify-center">
+                    <Image src={p.icon} alt="" width={80} height={80} class="w-full h-full object-contain" />
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-[11px] mb-0.5">
+                      <span class="font-bold text-teal">{p.shortLabel}</span>
+                      <span class="text-subtle">· {p.status}</span>
+                    </div>
+                    <h2 class="text-base font-bold text-ink">
+                      <a href={`/products/${p.id}/`} class="hover:text-teal hover:underline">
+                        {p.name}
+                      </a>
+                    </h2>
+                  </div>
+                </div>
+                <p class="text-xs font-bold text-body mb-2">{p.tagline}</p>
+                <p class="text-[13px] text-muted leading-relaxed mb-4">{p.summary}</p>
+                <ul class="flex flex-wrap gap-1.5" aria-label="主な特徴">
+                  {p.features.map((f) => (
+                    <li class="text-[11px] px-2 py-0.5 bg-paper border border-line text-[#444]">{f}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="px-5 py-3.5 bg-paper border-t border-line flex items-center justify-between gap-2">
+                <a href={`/products/${p.id}/`} class="text-xs font-bold text-[#444] hover:text-teal">
+                  詳細・免責を見る
+                </a>
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-1.5 bg-teal text-white text-xs font-bold hover:bg-teal-deep inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>ツールを開く</span>
+                  <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                  <span class="sr-only">（{p.name}・外部サイト）</span>
+                </a>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-line pt-8" aria-labelledby="principles-heading">
+      <h2 id="principles-heading" class="sr-only">Wit-Hubのプロダクトに共通する設計原則</h2>
+      <div class="flex items-baseline gap-3">
+        <span class="font-serif-jp font-bold text-sm text-orange tabular-nums" aria-hidden="true">01</span>
+        <div>
+          <h3 class="font-bold text-ink text-sm mb-1">端末内完結設計</h3>
+          <p class="text-[12.5px] text-muted leading-relaxed">家計・介護など機微な入力はブラウザ内で処理し、外部サーバーへ送りません。</p>
+        </div>
+      </div>
+      <div class="flex items-baseline gap-3">
+        <span class="font-serif-jp font-bold text-sm text-teal tabular-nums" aria-hidden="true">02</span>
+        <div>
+          <h3 class="font-bold text-ink text-sm mb-1">実データと前提の明示</h3>
+          <p class="text-[12.5px] text-muted leading-relaxed">集計期間・件数・計算の前提条件を公開し、数字の読み違いを防ぎます。</p>
+        </div>
+      </div>
+      <div class="flex items-baseline gap-3">
+        <span class="font-serif-jp font-bold text-sm text-teal tabular-nums" aria-hidden="true">03</span>
+        <div>
+          <h3 class="font-bold text-ink text-sm mb-1">無料・登録不要</h3>
+          <p class="text-[12.5px] text-muted leading-relaxed">開いた瞬間に試せる軽さを重視し、アカウント登録を求めません。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

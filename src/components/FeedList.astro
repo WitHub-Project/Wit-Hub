@@ -1,0 +1,136 @@
+---
+/**
+ * 独自記事＋note記事の混合リスト（設計書 Block 4 新着記事）
+ * - 「すべて / Wit-Hub記事 / note記事」の即時フィルタタブ（全件をHTMLに出力し、JSで表示を切り替え）
+ * - note記事は「note ↗」バッジ付きで外部リンク（target="_blank" rel="noopener noreferrer"）
+ */
+import Thumb from './Thumb.astro';
+import Icon from './Icon.astro';
+import type { FeedItem } from '../lib/feed';
+import { formatDate, isoDate } from '../lib/format';
+
+interface Props {
+  items: FeedItem[];
+  /** 見出し（h2）。省略時は見出しなし */
+  heading?: string;
+  headingLink?: { href: string; label: string };
+  showTabs?: boolean;
+  /** 一覧ページでは記事タイトルを h2 にする */
+  titleTag?: 'h2' | 'h3';
+}
+const { items, heading, headingLink, showTabs = true, titleTag = 'h3' } = Astro.props;
+const TitleTag = titleTag;
+const counts = {
+  all: items.length,
+  withub: items.filter((i) => i.source === 'withub').length,
+  note: items.filter((i) => i.source === 'note').length,
+};
+const TABS = [
+  { key: 'all', label: 'すべて' },
+  { key: 'withub', label: 'Wit-Hub記事' },
+  { key: 'note', label: 'note記事' },
+] as const;
+---
+
+<div data-feed>
+  {
+    (heading || showTabs) && (
+      <div class="section-rule pb-2.5 mb-3 flex flex-wrap items-end justify-between gap-3">
+        {heading && (
+          <div class="flex items-baseline gap-3">
+            <h2 class="font-serif-jp text-[20px] sm:text-[22px] font-bold text-ink">{heading}</h2>
+            {headingLink && (
+              <a href={headingLink.href} class="text-xs font-bold text-teal hover:text-orange transition-colors">
+                {headingLink.label} &rarr;
+              </a>
+            )}
+          </div>
+        )}
+        {showTabs && (
+          <div class="flex items-center gap-1.5 text-[11px]" role="group" aria-label="記事の種類で絞り込み">
+            {TABS.map((tab) => (
+              <button
+                type="button"
+                data-feed-tab={tab.key}
+                aria-pressed={tab.key === 'all' ? 'true' : 'false'}
+                class="feed-tab px-3 py-1 rounded-full border bg-white text-[#585c63] border-line hover:border-teal hover:text-teal transition-colors"
+              >
+                {tab.label}
+                <span class="sr-only">（{counts[tab.key]}件）</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  <ul class="divide-y divide-line">
+    {
+      items.map((item) => (
+        <li data-source={item.source}>
+          <article class="py-5">
+            <a
+              href={item.url}
+              class="group grid grid-cols-12 gap-4 sm:gap-5 items-start"
+              {...(item.source === 'note' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <div class="col-span-4 sm:col-span-3">
+                <div class="aspect-[1.91/1] w-full overflow-hidden bg-[#f0eee8] relative border border-[#ece9e2]">
+                  <Thumb src={item.image} alt="" sizes="(min-width: 1024px) 190px, 30vw" widths={[240, 400]} />
+                  {item.isNew && (
+                    <span class="absolute top-0 left-0 text-[10px] font-bold tracking-wider px-2 py-0.5 bg-orange text-white">NEW</span>
+                  )}
+                </div>
+              </div>
+              <div class="col-span-8 sm:col-span-9">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  {item.source === 'note' ? (
+                    <span class="px-2 py-0.5 rounded bg-paper border border-[#ddd9d0] text-[10px] font-bold text-ink inline-flex items-center gap-0.5">
+                      note <Icon name="arrow-up-right" class="w-2.5 h-2.5 text-teal" />
+                      <span class="sr-only">（外部サイト・新しいタブで開きます）</span>
+                    </span>
+                  ) : (
+                    <>
+                      <span class="px-2 py-0.5 rounded bg-teal/10 text-[10px] font-bold text-teal">{item.category}</span>
+                      <span class="text-[11px] font-bold text-orange">{item.kicker}</span>
+                    </>
+                  )}
+                  <time datetime={isoDate(item.date)} class="text-[11px] text-subtle tabular-nums ml-auto">
+                    {formatDate(item.date)}
+                  </time>
+                </div>
+                <TitleTag class="font-serif-jp text-[15px] sm:text-[17px] font-bold text-ink leading-[1.45] group-hover:text-teal mb-1.5 transition-colors">
+                  {item.title}
+                </TitleTag>
+                <p class="hidden sm:block text-xs text-muted leading-[1.7] line-clamp-2">{item.excerpt}</p>
+              </div>
+            </a>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+  <p data-feed-empty hidden class="py-10 text-center text-sm text-subtle">該当する記事はまだありません。</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-feed]').forEach((feed) => {
+    const tabs = feed.querySelectorAll<HTMLButtonElement>('[data-feed-tab]');
+    const rows = feed.querySelectorAll<HTMLElement>('[data-source]');
+    const empty = feed.querySelector<HTMLElement>('[data-feed-empty]');
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.feedTab;
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+        let visible = 0;
+        rows.forEach((row) => {
+          const show = key === 'all' || row.dataset.source === key;
+          row.hidden = !show;
+          if (show) visible++;
+        });
+        if (empty) empty.hidden = visible > 0;
+      }),
+    );
+  });
+</script>

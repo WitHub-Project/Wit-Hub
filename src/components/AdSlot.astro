@@ -1,0 +1,35 @@
+---
+/**
+ * Google AdSense 広告枠（設計書 6.4）
+ * - adsenseClientId と該当スロットIDの両方が src/config/site.ts に設定されたときだけ出力（未設定時はHTMLに空枠を出さない）
+ * - 全枠に「スポンサーリンク」ラベルと min-height:100px を付け、CLS とポリシー違反を防止
+ * - ファーストビュー内には配置しないこと
+ */
+import { SITE, adSlotId, type AdSlotKey } from '../config/site';
+
+interface Props {
+  slot: AdSlotKey;
+  format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal' | 'vertical';
+  layout?: 'in-article';
+  class?: string;
+}
+const { slot, format = 'auto', layout, class: className = '' } = Astro.props;
+const slotId = adSlotId(slot);
+---
+
+{
+  slotId && (
+    <aside class:list={['ad-unit', className]} aria-label="スポンサーリンク">
+      <span class="ad-unit__label">スポンサーリンク</span>
+      <ins
+        class="adsbygoogle"
+        style="display:block;min-height:100px"
+        data-ad-client={SITE.adsenseClientId}
+        data-ad-slot={slotId}
+        data-ad-format={format}
+        data-ad-layout={layout}
+        data-full-width-responsive={format === 'auto' ? 'true' : undefined}
+      />
+    </aside>
+  )
+}

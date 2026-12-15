@@ -1,0 +1,214 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Icon from '../../components/Icon.astro';
+import Thumb from '../../components/Thumb.astro';
+import { PRODUCTS, type Product } from '../../data/products';
+import { getArticles, articleUrl } from '../../lib/articles';
+import { formatDate, isoDate } from '../../lib/format';
+import { SITE, absoluteUrl } from '../../config/site';
+
+export const getStaticPaths = (() => PRODUCTS.map((p) => ({ params: { id: p.id }, props: { product: p } }))) satisfies GetStaticPaths;
+
+interface Props {
+  product: Product;
+}
+const { product: p } = Astro.props;
+const related = (await getArticles()).filter((a) => a.data.relatedProduct === p.id);
+const others = PRODUCTS.filter((x) => x.id !== p.id);
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: 'プロダクト', path: '/products/' },
+  { name: p.name, path: `/products/${p.id}/` },
+];
+
+const jsonLd = [
+  {
+    '@type': 'SoftwareApplication',
+    '@id': `${absoluteUrl(`/products/${p.id}/`)}#app`,
+    name: p.name,
+    alternateName: p.alternateName,
+    description: p.seoDescription,
+    url: p.url,
+    applicationCategory: p.applicationCategory,
+    operatingSystem: 'Web（モダンブラウザ）',
+    inLanguage: 'ja-JP',
+    isAccessibleForFree: true,
+    image: absoluteUrl(p.icon.src),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    featureList: p.features.join('、'),
+    publisher: { '@id': `${SITE.url}/#organization` },
+    mainEntityOfPage: absoluteUrl(`/products/${p.id}/`),
+  },
+];
+---
+
+<BaseLayout
+  title={`${p.name}｜${p.tagline}`}
+  description={p.seoDescription}
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-8 min-w-0">
+        <article class="border border-line bg-white p-6 sm:p-8">
+          <header class="flex items-center gap-4 pb-5 mb-5 border-b border-line">
+            <div class="w-16 h-16 border border-line bg-white p-1.5 shrink-0 flex items-center justify-center">
+              <Image src={p.icon} alt={`${p.name}のアイコン`} width={96} height={96} class="w-full h-full object-contain" loading="eager" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2 text-xs mb-1">
+                <span class="font-bold text-teal">{p.shortLabel}</span>
+                <span class="text-subtle">· {p.status}</span>
+                {p.localOnly && <span class="px-1.5 py-0.5 bg-teal/10 text-teal text-[10px] font-bold">端末内完結</span>}
+              </div>
+              <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink leading-snug">{p.name}</h1>
+            </div>
+          </header>
+
+          <p class="text-sm font-bold text-teal mb-3">{p.tagline}</p>
+          <p class="text-[15px] text-body leading-[1.95] mb-6">{p.detailOverview}</p>
+
+          <div class="flex flex-wrap gap-3 mb-10">
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-teal text-white text-sm font-bold hover:bg-teal-deep transition-colors"
+            >
+              <span>{p.name}を開く</span>
+              <Icon name="arrow-up-right" class="w-4 h-4 text-orange-soft" />
+              <span class="sr-only">（外部サイト）</span>
+            </a>
+            <a href="/products/" class="px-4 py-2.5 border border-[#cfd4dc] text-[#333] text-sm font-bold hover:border-teal">一覧に戻る</a>
+          </div>
+
+          <section class="mb-10" aria-labelledby="features-heading">
+            <h2 id="features-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">主な機能・特徴</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-body">
+              {
+                p.features.map((f) => (
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-orange shrink-0" aria-hidden="true" />
+                    {f}
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <section class="mb-10" aria-labelledby="flow-heading">
+            <h2 id="flow-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">使い方の流れ</h2>
+            <ol class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {
+                p.flow.map((s, i) => (
+                  <li class="bg-paper border border-line p-4">
+                    <div class="font-serif-jp font-bold text-orange text-sm mb-1 tabular-nums">STEP {String(i + 1).padStart(2, '0')}</div>
+                    <div class="font-bold text-ink text-sm mb-1.5">{s.title}</div>
+                    <p class="text-[12.5px] text-muted leading-relaxed">{s.text}</p>
+                  </li>
+                ))
+              }
+            </ol>
+          </section>
+
+          <section class="mb-10" aria-labelledby="tech-heading">
+            <h2 id="tech-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">設計・技術面のポイント</h2>
+            <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-teal">
+              {p.techNotes.map((n) => <li>{n}</li>)}
+            </ul>
+          </section>
+
+          <section class="mb-10" aria-labelledby="data-heading">
+            <h2 id="data-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">
+              {p.id === 'brawl-lab' ? '集計の概要' : '計算・処理の概要'}
+            </h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-line text-sm">
+              {
+                p.dataNotes.map((d) => (
+                  <div class="flex border-b border-r border-line">
+                    <dt class="w-32 shrink-0 bg-paper px-3 py-2.5 font-bold text-ink text-[13px]">{d.label}</dt>
+                    <dd class="px-3 py-2.5 text-body text-[13px]">{d.value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </section>
+
+          <section aria-labelledby="disclaimer-heading">
+            <div class="bg-[#fffbeb] border border-[#f59e0b]/40 p-4 sm:p-5 text-[13px] text-[#78350f] leading-relaxed">
+              <h2 id="disclaimer-heading" class="font-bold mb-1.5 flex items-center gap-1.5">
+                <Icon name="shield" class="w-4 h-4" /> ご利用にあたっての免責事項
+              </h2>
+              <p>{p.disclaimer}</p>
+              <p class="mt-2">
+                サイト全体の免責事項は<a href="/disclaimer/" class="underline hover:text-orange">免責事項ページ</a>をご確認ください。
+              </p>
+            </div>
+          </section>
+        </article>
+
+        {
+          related.length > 0 && (
+            <section class="mt-10" aria-labelledby="related-heading">
+              <h2 id="related-heading" class="font-serif-jp text-lg font-bold text-ink section-rule pb-2.5 mb-2">
+                {p.name}に関連する解説記事
+              </h2>
+              <ul class="divide-y divide-line">
+                {related.map((a) => (
+                  <li>
+                    <a href={articleUrl(a)} class="py-4 flex gap-4 items-start group">
+                      <span class="w-28 sm:w-36 aspect-[1.91/1] shrink-0 overflow-hidden bg-paper block">
+                        <Thumb src={a.data.image} alt="" widths={[288]} sizes="144px" />
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-xs text-subtle mb-1">
+                          <time datetime={isoDate(a.data.publishedAt)}>{formatDate(a.data.publishedAt)}</time> · {a.data.category}
+                        </span>
+                        <span class="block text-sm sm:text-base font-bold text-ink group-hover:text-teal leading-snug mb-1">{a.data.title}</span>
+                        <span class="block text-xs text-muted line-clamp-2">{a.data.description}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section class="mt-10" aria-labelledby="others-heading">
+          <h2 id="others-heading" class="font-serif-jp text-lg font-bold text-ink section-rule pb-2.5 mb-4">ほかのプロダクト</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {
+              others.map((o) => (
+                <li>
+                  <a href={`/products/${o.id}/`} class="flex items-center gap-3.5 border border-line p-4 hover:border-teal transition-colors group">
+                    <span class="w-12 h-12 border border-line bg-white p-1.5 shrink-0 flex items-center justify-center">
+                      <Image src={o.icon} alt="" width={64} height={64} class="w-full h-full object-contain" />
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block text-[10px] font-bold text-orange">{o.shortLabel}</span>
+                      <span class="block text-sm font-bold text-ink group-hover:text-teal truncate">{o.name}</span>
+                      <span class="block text-[11px] text-muted truncate">{o.tagline}</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <div class="lg:col-span-4">
+        <Sidebar />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

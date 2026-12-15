@@ -1,0 +1,235 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Icon from '../../components/Icon.astro';
+import Thumb from '../../components/Thumb.astro';
+import { getArticles, articleUrl, readingMinutes, type Article } from '../../lib/articles';
+import { getProduct } from '../../data/products';
+import { formatDate, isoDate } from '../../lib/format';
+import { SITE, absoluteUrl } from '../../config/site';
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  article: Article;
+}
+const { article } = Astro.props;
+const { data } = article;
+const { Content, headings } = await render(article);
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readingMinutes(article);
+const product = data.relatedProduct ? getProduct(data.relatedProduct) : undefined;
+
+const all = await getArticles();
+const related = all
+  .filter((a) => a.id !== article.id)
+  .map((a) => ({
+    a,
+    score:
+      (a.data.relatedProduct && a.data.relatedProduct === data.relatedProduct ? 2 : 0) + (a.data.category === data.category ? 1 : 0),
+  }))
+  .sort((x, y) => y.score - x.score || y.a.data.publishedAt.getTime() - x.a.data.publishedAt.getTime())
+  .slice(0, 3)
+  .map((x) => x.a);
+
+const url = absoluteUrl(articleUrl(article));
+const imageUrl = absoluteUrl(data.image.src);
+const published = isoDate(data.publishedAt);
+const modified = isoDate(data.updatedAt ?? data.publishedAt);
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: '記事一覧', path: '/articles/' },
+  { name: data.title, path: articleUrl(article) },
+];
+
+const jsonLd = [
+  {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: data.title.length > 110 ? data.title.slice(0, 109) + '…' : data.title,
+    description: data.description,
+    image: [{ '@type': 'ImageObject', url: imageUrl, width: data.image.width, height: data.image.height }],
+    datePublished: published,
+    dateModified: modified,
+    inLanguage: 'ja-JP',
+    articleSection: data.category,
+    author: { '@type': 'Organization', name: data.author, url: absoluteUrl('/about/') },
+    publisher: { '@id': `${SITE.url}/#organization` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    ...(product ? { about: { '@type': 'SoftwareApplication', name: product.name, url: product.url } } : {}),
+  },
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  image={data.image.src}
+  imageAlt={data.imageAlt}
+  type="article"
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  publishedTime={published}
+  modifiedTime={modified}
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <article class="lg:col-span-8 min-w-0 bg-white">
+        <header class="border-b border-line pb-6 mb-6">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="text-xs font-bold px-2 py-0.5 bg-teal text-white">{data.category}</span>
+            <span class="text-xs font-bold text-orange">{data.kicker}</span>
+          </div>
+          <h1 class="font-serif-jp text-[22px] sm:text-[28px] font-bold text-ink leading-[1.5] mb-4">{data.title}</h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle mb-5">
+            <a href="/about/" class="font-bold text-ink hover:text-teal">{data.author}</a>
+            <span aria-hidden="true">·</span>
+            <span>公開：<time datetime={published}>{formatDate(data.publishedAt)}</time></span>
+            {
+              data.updatedAt && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    更新：<time datetime={modified}>{formatDate(data.updatedAt)}</time>
+                  </span>
+                </>
+              )
+            }
+            <span aria-hidden="true">·</span>
+            <span>読了目安 約{minutes}分</span>
+          </div>
+          <div class="aspect-[1.91/1] w-full overflow-hidden bg-paper border border-line">
+            <Thumb
+              src={data.image}
+              alt={data.imageAlt}
+              widths={[480, 764]}
+              sizes="(min-width: 1024px) 764px, 100vw"
+              class="w-full h-full object-cover"
+              priority
+            />
+          </div>
+        </header>
+
+        <p class="text-[15px] text-body leading-[1.95] mb-6 font-medium">{data.description}</p>
+
+        {
+          toc.length > 1 && (
+            <nav class="bg-paper border border-line p-5 mb-6" aria-labelledby="toc-heading">
+              <h2 id="toc-heading" class="text-xs font-bold text-teal mb-2.5 tracking-wide">この記事の目次</h2>
+              <ol class="space-y-1.5 text-sm text-[#333] list-decimal pl-5 marker:text-teal marker:font-bold">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="hover:text-teal hover:underline">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+
+        <AdSlot slot="articleTop" format="fluid" layout="in-article" />
+
+        <div class="article-prose">
+          <Content />
+        </div>
+
+        <AdSlot slot="articleEnd" />
+
+        {
+          product && (
+            <aside class="mt-10 border border-teal bg-paper p-5" aria-label="関連プロダクト">
+              <div class="text-xs font-bold text-teal mb-3">この記事に関連するプロダクト</div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="w-14 h-14 bg-white border border-line p-1.5 shrink-0 flex items-center justify-center">
+                  <Image src={product.icon} alt="" width={80} height={80} class="w-full h-full object-contain" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <a href={`/products/${product.id}/`} class="text-base font-bold text-ink hover:text-teal hover:underline">
+                    {product.name}
+                  </a>
+                  <p class="text-xs text-muted leading-relaxed mt-1">{product.summary}</p>
+                </div>
+                <a
+                  href={product.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-teal text-white text-xs font-bold hover:bg-teal-deep shrink-0 transition-colors"
+                >
+                  <span>ツールを開く</span>
+                  <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                  <span class="sr-only">（外部サイト）</span>
+                </a>
+              </div>
+            </aside>
+          )
+        }
+
+        <section class="mt-10 flex gap-4 items-start border-t border-b border-line py-6" aria-label="この記事を書いた人">
+          <div class="w-12 h-12 shrink-0 rounded-full bg-teal text-white font-serif-jp font-bold flex items-center justify-center" aria-hidden="true">
+            W
+          </div>
+          <div>
+            <div class="text-[11px] text-subtle mb-0.5">この記事を書いた人</div>
+            <div class="font-bold text-ink text-sm mb-1">{data.author}</div>
+            <p class="text-xs text-muted leading-relaxed">
+              Wit-Hubの各プロダクトを企画・開発している運営チームです。実際の開発・運用で得た知見と、計算や集計の前提条件を明示した一次情報の発信を心がけています。
+              <a href="/about/" class="text-teal font-bold hover:underline">運営者情報</a>
+            </p>
+          </div>
+        </section>
+
+        {
+          related.length > 0 && (
+            <section class="mt-10" aria-labelledby="related-heading">
+              <h2 id="related-heading" class="font-serif-jp text-lg font-bold text-ink section-rule pb-2.5 mb-2">
+                あわせて読みたい
+              </h2>
+              <ul class="divide-y divide-line">
+                {related.map((a) => (
+                  <li>
+                    <a href={articleUrl(a)} class="py-4 flex gap-4 items-start group">
+                      <span class="w-28 sm:w-36 aspect-[1.91/1] shrink-0 overflow-hidden bg-paper block">
+                        <Thumb src={a.data.image} alt="" widths={[288]} sizes="144px" />
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-xs text-subtle mb-1">
+                          <time datetime={isoDate(a.data.publishedAt)}>{formatDate(a.data.publishedAt)}</time> · {a.data.category}
+                        </span>
+                        <span class="block text-sm sm:text-[15px] font-bold text-ink group-hover:text-teal leading-snug">{a.data.title}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <div class="mt-8">
+          <a href="/articles/" class="text-xs font-bold text-teal hover:underline inline-flex items-center gap-1">
+            <Icon name="arrow-left" class="w-3.5 h-3.5" />
+            <span>記事一覧に戻る</span>
+          </a>
+        </div>
+      </article>
+
+      <div class="lg:col-span-4">
+        <Sidebar />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

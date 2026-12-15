@@ -1,0 +1,247 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo.png';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+/** PCヘッダーの主要5リンク */
+const NAV = [
+  { href: '/', label: 'トップ' },
+  { href: '/products/', label: 'プロダクト' },
+  { href: '/articles/', label: '記事一覧' },
+  { href: '/about/', label: 'Wit-Hubとは' },
+  { href: '/contact/', label: 'お問い合わせ' },
+];
+
+/** モバイルメニュー（AdSense必須4ページを常時到達可能にする） */
+const MOBILE_NAV = [
+  { href: '/', label: 'トップ' },
+  { href: '/products/', label: 'プロダクト一覧' },
+  { href: '/articles/', label: '記事一覧' },
+  { href: '/about/', label: 'Wit-Hubとは（運営者情報）' },
+  { href: '/privacy/', label: 'プライバシーポリシー' },
+  { href: '/disclaimer/', label: '免責事項' },
+  { href: '/contact/', label: 'お問い合わせ' },
+];
+---
+
+<header class="glass-nav border-b border-line/80 sticky top-0 z-[45]">
+  <div class="h-[2px] w-full flex" aria-hidden="true">
+    <div class="flex-1 bg-teal"></div>
+    <div class="w-28 sm:w-44 bg-orange"></div>
+  </div>
+
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a href="/" class="flex items-center shrink-0" aria-label="Wit-Hub トップページ">
+      <Image src={logo} alt="Wit-Hub" height={32} densities={[1, 2]} class="h-8 w-auto select-none" loading="eager" />
+    </a>
+
+    <nav aria-label="メインナビゲーション" class="hidden lg:flex items-center gap-1">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'px-3 py-1 rounded-full text-xs font-medium tracking-wide transition-colors hover:text-teal',
+              isActive(item.href) ? 'bg-teal/10 text-teal font-bold' : 'text-[#3f444c]',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={SITE.note.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden md:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-teal text-white text-[11px] font-bold hover:bg-teal-deep transition-colors"
+      >
+        <span>note</span>
+        <Icon name="arrow-up-right" class="w-3 h-3 text-orange-soft" />
+      </a>
+
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="メニューを開く"
+        aria-expanded="false"
+        aria-controls="mobileMenu"
+        class="menu-btn lg:hidden w-10 h-10 -mr-1.5 flex items-center justify-center text-ink hover:bg-paper active:scale-95 rounded-lg transition-all"
+      >
+        <span class="hb-icon" aria-hidden="true">
+          <span class="hb-line hb-line-1"></span>
+          <span class="hb-line hb-line-2"></span>
+          <span class="hb-line hb-line-3"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div id="scrollProgressBar" class="scroll-progress" aria-hidden="true"></div>
+</header>
+
+<!-- モバイルメニュー：白＋生成りのすりガラスシートが三本線ボタンの中心から円形に展開 -->
+<div id="mobileMenu" class="mobile-menu fixed inset-0 z-40 lg:hidden flex flex-col overflow-hidden" aria-hidden="true" inert>
+  <div id="mobileMenuBackdrop" class="mobile-sheet-backdrop fixed inset-0 bg-ink/25 backdrop-blur-[2px]"></div>
+  <div
+    id="mobileMenuPanel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="ナビゲーションメニュー"
+    class="mobile-sheet-panel mobile-sheet-glass relative z-10 w-full pt-[58px] border-b border-line shadow-[0_20px_44px_-16px_rgba(15,76,99,0.16)] overflow-y-auto max-h-screen touch-pan-y"
+  >
+    <nav aria-label="モバイルナビゲーション" class="max-w-[1200px] mx-auto px-5 py-2">
+      <ul class="divide-y divide-[#f0ede7]">
+        {
+          MOBILE_NAV.map((item, i) => (
+            <li class="mobile-stagger" style={`--stagger:${45 + i * 35}ms`}>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'w-full py-3.5 px-2 -mx-1 rounded-lg flex items-center justify-between text-[15px] hover:text-teal hover:bg-paper/70 active:scale-[0.99] group',
+                  isActive(item.href) ? 'text-teal font-bold' : 'font-medium text-ink',
+                ]}
+              >
+                <span class="inline-flex items-center gap-2.5">
+                  <span
+                    class:list={['w-1.5 h-1.5 rounded-full bg-orange', isActive(item.href) ? 'opacity-100' : 'opacity-0']}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </span>
+                <Icon
+                  name="chevron-right"
+                  class="w-4 h-4 text-[#c2beb5] group-hover:text-teal group-hover:translate-x-1 transition-all"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mobile-stagger bg-paper/85 border-t border-[#ece9e1] px-5 pt-3 pb-2.5" style={`--stagger:${45 + MOBILE_NAV.length * 35}ms`}>
+      <div class="max-w-[1200px] mx-auto flex items-center justify-between text-xs font-medium text-[#4e535a]">
+        <span>知恵とデータで、日常の判断を研ぎ澄ます。</span>
+        <a
+          href={SITE.note.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 font-bold text-teal hover:text-orange active:scale-95 transition-all"
+        >
+          <span>note</span>
+          <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange" />
+        </a>
+      </div>
+      <div class="mt-2.5 flex justify-center" aria-hidden="true">
+        <span class="w-9 h-1 rounded-full bg-[#d6d2c8]"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const btn = document.getElementById('mobileMenuBtn') as HTMLButtonElement | null;
+  const menu = document.getElementById('mobileMenu');
+  const panel = document.getElementById('mobileMenuPanel');
+  const backdrop = document.getElementById('mobileMenuBackdrop');
+
+  if (btn && menu && panel && backdrop) {
+    let open = false;
+
+    const updateOrigin = () => {
+      const r = btn.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        panel.style.setProperty('--hb-x', `${Math.round(r.left + r.width / 2)}px`);
+        panel.style.setProperty('--hb-y', `${Math.round(r.top + r.height / 2)}px`);
+      }
+    };
+
+    const setMenu = (next: boolean) => {
+      open = next;
+      updateOrigin();
+      panel.classList.remove('is-dragging');
+      panel.style.transform = '';
+      backdrop.style.opacity = '';
+      menu.classList.toggle('is-open', next);
+      menu.setAttribute('aria-hidden', String(!next));
+      menu.toggleAttribute('inert', !next);
+      btn.classList.toggle('is-open', next);
+      btn.setAttribute('aria-expanded', String(next));
+      btn.setAttribute('aria-label', next ? 'メニューを閉じる' : 'メニューを開く');
+      document.body.style.overflow = next ? 'hidden' : '';
+      if (next) {
+        const first = panel.querySelector<HTMLElement>('a');
+        window.setTimeout(() => first?.focus({ preventScroll: true }), 120);
+      }
+    };
+
+    btn.addEventListener('click', () => setMenu(!open));
+    backdrop.addEventListener('click', () => setMenu(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && open) {
+        setMenu(false);
+        btn.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (open && window.matchMedia('(min-width: 1024px)').matches) setMenu(false);
+    });
+
+    // 上方向スワイプで閉じる
+    let startY = 0;
+    let startTime = 0;
+    let delta = 0;
+    let tracking = false;
+    panel.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!open || e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        delta = 0;
+        tracking = true;
+      },
+      { passive: true },
+    );
+    panel.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!tracking || !open) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy < 0) {
+          delta = dy;
+          panel.classList.add('is-dragging');
+          panel.style.transform = `translateY(${dy}px)`;
+          backdrop.style.opacity = String(Math.max(0, 1 + dy / 240));
+        } else if (dy > 0 && panel.scrollTop === 0) {
+          delta = dy * 0.22;
+          panel.classList.add('is-dragging');
+          panel.style.transform = `translateY(${delta}px)`;
+        }
+      },
+      { passive: true },
+    );
+    const finish = () => {
+      if (!tracking) return;
+      tracking = false;
+      const velocity = delta / Math.max(1, Date.now() - startTime);
+      panel.classList.remove('is-dragging');
+      if (delta < -48 || velocity < -0.45) {
+        setMenu(false);
+      } else {
+        panel.style.transform = '';
+        backdrop.style.opacity = '';
+      }
+      delta = 0;
+    };
+    panel.addEventListener('touchend', finish, { passive: true });
+    panel.addEventListener('touchcancel', finish, { passive: true });
+  }
+</script>

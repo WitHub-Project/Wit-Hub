@@ -1,0 +1,32 @@
+---
+/** パンくずリスト（表示）。構造化データ BreadcrumbList は BaseLayout 側で同じ items から出力されます。 */
+export interface Crumb {
+  name: string;
+  path: string;
+}
+interface Props {
+  items: Crumb[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="パンくずリスト" class="text-xs text-subtle mb-5">
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    {
+      items.map((c, i) => (
+        <li class="flex items-center gap-1.5 min-w-0">
+          {i > 0 && <span aria-hidden="true" class="text-[#c2beb5]">&gt;</span>}
+          {i < items.length - 1 ? (
+            <a href={c.path} class="hover:text-teal transition-colors">
+              {c.name}
+            </a>
+          ) : (
+            <span aria-current="page" class="text-ink font-bold truncate max-w-[16rem] sm:max-w-md">
+              {c.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

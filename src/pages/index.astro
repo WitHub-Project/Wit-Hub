@@ -1,0 +1,273 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import Sidebar from '../components/Sidebar.astro';
+import FeedList from '../components/FeedList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Icon from '../components/Icon.astro';
+import Thumb from '../components/Thumb.astro';
+import { PRODUCTS } from '../data/products';
+import { getNotes } from '../data/notes';
+import { getArticles } from '../lib/articles';
+import { articleToFeed, noteToFeed, mixFeed, type FeedItem } from '../lib/feed';
+import { formatDate, isoDate } from '../lib/format';
+import { SITE, absoluteUrl } from '../config/site';
+
+const articles = await getArticles();
+const notes = await getNotes();
+
+// ピックアップ：独自記事3本（pickup指定を優先）＋ note最新3本を交互に
+const pickupArticles = [...articles.filter((a) => a.data.pickup), ...articles.filter((a) => !a.data.pickup)].slice(0, 3);
+const pickupNotes = notes.slice(0, 3);
+const pickups: FeedItem[] = [];
+for (let i = 0; i < 3; i++) {
+  if (pickupArticles[i]) pickups.push(articleToFeed(pickupArticles[i]));
+  if (pickupNotes[i]) pickups.push(noteToFeed(pickupNotes[i]));
+}
+
+// 新着：独自記事＋note記事を日付順に混合
+const latest = mixFeed(articles, notes.slice(0, 10)).slice(0, 14);
+
+const jsonLd = [
+  {
+    '@type': 'ItemList',
+    name: 'Wit-Hub 公開プロダクト',
+    itemListElement: PRODUCTS.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absoluteUrl(`/products/${p.id}/`),
+      name: p.name,
+    })),
+  },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Block 2: フルブリード・ファーストビュー -->
+  <HomeHero />
+
+  <!-- Block 3: 公開プロダクト（横スクロール・無限ループ・カルーセル） -->
+  <section id="productQuickPreview" class="bg-paper border-b border-line py-12 sm:py-14" aria-labelledby="products-heading">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
+      <div class="reveal-item flex items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[10px] font-bold tracking-[0.16em] text-orange uppercase mb-1" aria-hidden="true">Products</div>
+          <div class="flex items-baseline gap-3">
+            <h2 id="products-heading" class="font-serif-jp text-xl sm:text-2xl font-bold text-ink">公開プロダクト</h2>
+            <a href="/products/" class="text-xs font-bold text-teal hover:text-orange transition-colors">すべて見る &rarr;</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            data-carousel-prev="productShelfTrack"
+            aria-label="前のプロダクトへ"
+            class="w-9 h-9 rounded-full bg-white border border-[#ddd9d0] text-[#3f444c] hover:border-teal hover:bg-teal hover:text-white flex items-center justify-center transition-colors"
+          >
+            <Icon name="chevron-left" class="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            data-carousel-next="productShelfTrack"
+            aria-label="次のプロダクトへ"
+            class="w-9 h-9 rounded-full bg-white border border-[#ddd9d0] text-[#3f444c] hover:border-teal hover:bg-teal hover:text-white flex items-center justify-center transition-colors"
+          >
+            <Icon name="chevron-right" class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="productShelfTrack"
+        data-loop-carousel
+        data-indicator="prodCarouselIndicator"
+        data-accent="#0f4c63"
+        aria-label="公開プロダクト"
+        tabindex="0"
+        class="carousel-track relative flex gap-5 overflow-x-auto pb-2 pt-1"
+      >
+        {
+          PRODUCTS.map((p) => (
+            <article class="shrink-0 w-full sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] bg-white rounded-[14px] border border-line hover:border-teal hover:-translate-y-1 hover:shadow-[0_16px_34px_-16px_rgba(15,76,99,0.16)] transition-all duration-300 flex flex-col justify-between overflow-hidden group">
+              <a href={`/products/${p.id}/`} class="block p-5 flex-1">
+                <div class="flex items-center gap-3.5 mb-3.5">
+                  <span class="w-14 h-14 rounded-xl border border-line bg-paper-2 p-2 shrink-0 flex items-center justify-center group-hover:border-teal transition-colors">
+                    <Image src={p.icon} alt="" width={80} height={80} class="w-full h-full object-contain" />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex items-center gap-1.5 text-[10px] mb-0.5">
+                      <span class="font-bold text-orange">{p.shortLabel}</span>
+                      <span class="text-faint">· {p.status}</span>
+                    </span>
+                    <h3 class="font-serif-jp text-[16px] font-bold text-ink group-hover:text-teal transition-colors truncate">{p.name}</h3>
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-body mb-1.5">{p.tagline}</p>
+                <p class="text-[12px] text-muted leading-[1.7] line-clamp-2 mb-3.5">{p.summary}</p>
+                <span class="flex flex-wrap gap-1.5">
+                  {p.features.slice(0, 2).map((f) => (
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-paper text-[#4b5057]">{f}</span>
+                  ))}
+                </span>
+              </a>
+              <div class="px-5 py-3 bg-paper-2 border-t border-line-soft flex items-center justify-between text-xs">
+                <a href={`/products/${p.id}/`} class="font-bold text-muted hover:text-teal transition-colors">
+                  詳細・免責
+                </a>
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-bold text-teal hover:text-orange inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>開く</span>
+                  <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                  <span class="sr-only">（{p.name}・外部サイト）</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+        <a
+          href="/products/"
+          class="shrink-0 w-full sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] rounded-[14px] bg-teal text-white p-6 flex flex-col justify-between hover:bg-teal-deep transition-colors group"
+        >
+          <span>
+            <span class="block text-[10px] font-bold tracking-[0.16em] text-orange-pale uppercase mb-3">Wit-Hub Directory</span>
+            <span class="block font-serif-jp text-lg font-bold leading-snug mb-2">全プロダクトの仕様・免責をまとめて見る</span>
+            <span class="block text-xs text-white/75 leading-relaxed">端末内完結の設計方針や各ツールの詳細な使い方・注意事項を一覧で確認できます。</span>
+          </span>
+          <span class="pt-4 mt-4 border-t border-white/15 flex items-center justify-between text-xs font-bold text-orange-pale">
+            <span>プロダクト一覧へ</span>
+            <Icon name="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </a>
+      </div>
+      <div id="prodCarouselIndicator" class="mt-4 flex items-center justify-between gap-3 min-h-5"></div>
+    </div>
+  </section>
+
+  <!-- Block 4: PRESIDENT型 2カラム記事ハブ -->
+  <section id="articleHubSection" class="bg-white py-12 sm:py-16" aria-label="記事">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
+      <AdSlot slot="homeBillboard" class="!mt-0 mb-10" />
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-12 min-w-0">
+          <!-- ピックアップ記事（独自3本＋note3本） -->
+          <div>
+            <div class="section-rule pb-2.5 mb-5 flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2.5">
+                <h2 class="font-serif-jp text-[20px] sm:text-[22px] font-bold text-ink">ピックアップ記事</h2>
+                <span class="text-[11px] text-subtle hidden sm:inline">横スクロールで切替</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-carousel-prev="pickupCarouselTrack"
+                  aria-label="前のピックアップ記事へ"
+                  class="w-8 h-8 rounded-full bg-paper border border-line text-[#3f444c] hover:border-teal hover:bg-teal hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <Icon name="chevron-left" class="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  data-carousel-next="pickupCarouselTrack"
+                  aria-label="次のピックアップ記事へ"
+                  class="w-8 h-8 rounded-full bg-paper border border-line text-[#3f444c] hover:border-teal hover:bg-teal hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <Icon name="chevron-right" class="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="pickupCarouselTrack"
+              data-loop-carousel
+              data-indicator="pickupCarouselIndicator"
+              data-accent="#e47020"
+              aria-label="ピックアップ記事"
+              tabindex="0"
+              class="carousel-track relative flex gap-4 overflow-x-auto pb-2 pt-1"
+            >
+              {
+                pickups.map((item) => (
+                  <article class="shrink-0 w-full sm:w-[calc((100%-16px)/2)] bg-white rounded-[12px] border border-line hover:border-teal hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(15,76,99,0.16)] transition-all duration-300 overflow-hidden flex flex-col justify-between group">
+                    <a
+                      href={item.url}
+                      class="block"
+                      {...(item.source === 'note' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      <div class="aspect-[1.91/1] w-full overflow-hidden bg-[#efede6] relative">
+                        <Thumb src={item.image} alt="" sizes="(min-width: 1024px) 380px, (min-width: 640px) 46vw, 92vw" />
+                        <span
+                          class:list={[
+                            'absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-white text-[10px] font-bold',
+                            item.source === 'note' ? 'bg-orange' : 'bg-teal',
+                          ]}
+                        >
+                          PICK UP
+                        </span>
+                        {item.source === 'note' && (
+                          <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink/85 text-white text-[10px] font-bold inline-flex items-center gap-0.5">
+                            note <Icon name="arrow-up-right" class="w-2.5 h-2.5" />
+                          </span>
+                        )}
+                      </div>
+                      <div class="p-4">
+                        <div class="text-[10.5px] font-bold text-orange mb-1">
+                          {item.source === 'note' ? 'note 最新記事' : item.kicker}
+                        </div>
+                        <h3 class="font-serif-jp text-[14.5px] font-bold text-ink leading-[1.46] group-hover:text-teal line-clamp-3 transition-colors">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </a>
+                    <div class="px-4 py-2.5 bg-paper-2 border-t border-line-soft flex items-center justify-between text-[11px] text-subtle tabular-nums">
+                      <span>{item.category}</span>
+                      <time datetime={isoDate(item.date)}>{formatDate(item.date)}</time>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+            <div id="pickupCarouselIndicator" class="mt-4 flex items-center justify-between gap-3 min-h-5"></div>
+          </div>
+
+          <AdSlot slot="homeInFeed" format="fluid" />
+
+          <!-- 新着記事（独自記事＋note記事を日付順で混合・即時フィルタ） -->
+          <div>
+            <FeedList items={latest} heading="新着記事" headingLink={{ href: '/articles/', label: '記事一覧へ' }} />
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/articles/"
+                class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-teal text-white text-xs font-bold hover:bg-teal-deep transition-colors"
+              >
+                記事一覧をすべて見る <Icon name="arrow-right" class="w-3.5 h-3.5 text-orange-soft" />
+              </a>
+              <a
+                href={SITE.note.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-5 py-2.5 border border-line text-xs font-bold text-ink hover:border-teal hover:text-teal transition-colors"
+              >
+                noteの連載をもっと読む <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <Sidebar />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initCarousels } from '../scripts/carousel';
+  initCarousels();
+</script>

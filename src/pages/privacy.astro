@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config/site';
+
+const crumbs = [
+  { name: 'トップ', path: '/' },
+  { name: 'プライバシーポリシー', path: '/privacy/' },
+];
+const ENACTED = '2026年12月15日';
+const UPDATED = '2026年12月15日';
+---
+
+<BaseLayout
+  title="プライバシーポリシー"
+  description="Wit-Hubのプライバシーポリシーです。Google AdSenseによる広告配信とCookieの利用、パーソナライズ広告の無効化方法、アクセス解析、各ツールの入力データの取り扱い、お問い合わせ時の個人情報について定めています。"
+  breadcrumbs={crumbs}
+  disableAds
+>
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+    <Breadcrumbs items={crumbs} />
+
+    <article class="border border-line bg-white p-6 sm:p-10 max-w-4xl page-prose">
+      <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-2">プライバシーポリシー</h1>
+      <p class="!text-xs !text-subtle">制定日：{ENACTED}　／　最終更新日：{UPDATED}</p>
+
+      <p>
+        {SITE.name}（以下「当サイト」）は、当サイトおよび当サイトが公開するWebツール（以下「各ツール」）をご利用になる皆さまの個人情報・プライバシーを尊重し、以下のとおりプライバシーポリシーを定めます。
+      </p>
+
+      <nav aria-label="目次" class="bg-paper border border-line p-5 mb-6">
+        <p class="!mb-2 !text-xs font-bold !text-teal">目次</p>
+        <ol class="!mb-0 text-sm">
+          <li><a href="#ads">広告の配信について（Google AdSense）</a></li>
+          <li><a href="#analytics">アクセス解析ツールについて</a></li>
+          <li><a href="#tools">各ツールに入力されたデータの取り扱い</a></li>
+          <li><a href="#contact-info">お問い合わせで取得する個人情報</a></li>
+          <li><a href="#external">外部サービスの利用</a></li>
+          <li><a href="#cookie">Cookieの無効化について</a></li>
+          <li><a href="#disclosure">個人情報の第三者提供</a></li>
+          <li><a href="#links">リンク先サイトについて</a></li>
+          <li><a href="#change">プライバシーポリシーの変更</a></li>
+          <li><a href="#inquiry">お問い合わせ窓口</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="ads">1. 広告の配信について（Google AdSense）</h2>
+      <p>
+        当サイトでは、第三者配信の広告サービス「Google AdSense（グーグルアドセンス）」を利用しています（利用開始前を含みます）。
+      </p>
+      <ul>
+        <li>Googleなどの第三者配信事業者は、Cookie（クッキー）を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信します。</li>
+        <li>Googleが広告Cookieを使用することにより、ユーザーが当サイトや他のサイトにアクセスした際の情報に基づいて、Googleやそのパートナーが適切な広告をユーザーに表示できます。</li>
+        <li>
+          ユーザーは、<a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Googleの広告設定</a>でパーソナライズ広告を無効にできます。また、<a
+            href="https://optout.aboutads.info/"
+            target="_blank"
+            rel="noopener noreferrer">www.aboutads.info</a
+          >にアクセスすれば、パーソナライズ広告に使われる第三者配信事業者のCookieを無効にできます。
+        </li>
+        <li>
+          Googleによる広告でのCookieの使用やデータの取り扱いについては、<a
+            href="https://policies.google.com/technologies/ads?hl=ja"
+            target="_blank"
+            rel="noopener noreferrer">Googleの広告に関するポリシー</a
+          >および<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer"
+            >Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用</a
+          >をご確認ください。
+        </li>
+      </ul>
+      <p>
+        なお、プライバシーポリシー・免責事項・お問い合わせなどの管理ページには広告を掲載していません。広告とコンテンツを区別できるよう、広告枠には「スポンサーリンク」と表示しています。
+      </p>
+
+      <h2 id="analytics">2. アクセス解析ツールについて</h2>
+      <p>
+        当サイトでは、サイトの利用状況を把握し改善に役立てるため、Googleによるアクセス解析ツール「Googleアナリティクス」や、ホスティング事業者（Cloudflare）が提供するアクセス解析機能を利用する場合があります。
+      </p>
+      <p>
+        Googleアナリティクスはトラフィックデータの収集のためにCookieを使用しています。このトラフィックデータは匿名で収集されており、個人を特定するものではありません。この機能はCookieを無効にすることで収集を拒否できますので、お使いのブラウザの設定をご確認ください。また、<a
+          href="https://tools.google.com/dlpage/gaoptout?hl=ja"
+          target="_blank"
+          rel="noopener noreferrer">Googleアナリティクス オプトアウト アドオン</a
+        >を利用して収集を停止することもできます。詳しくは<a
+          href="https://marketingplatform.google.com/about/analytics/terms/jp/"
+          target="_blank"
+          rel="noopener noreferrer">Googleアナリティクス利用規約</a
+        >および<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleプライバシーポリシー</a>をご確認ください。
+      </p>
+
+      <h2 id="tools">3. 各ツールに入力されたデータの取り扱い</h2>
+      <p>
+        『大家さんになる前に』『寄り添いノート』など、端末内完結型として提供しているツールに入力された内容（年収・家計・物件条件・ご家族の状況など）は、ユーザーのブラウザ内のみで処理され、当サイトのサーバーへ送信・保存されることはありません。ブラウザの保存機能（ローカルストレージ等）に保存される場合も、データはお使いの端末内にのみ保持され、ブラウザのデータ削除によって消去できます。
+      </p>
+      <p>
+        『ブロラボ（BRAWL LAB）』は別ドメインで提供しているツールで、戦績検索ではプレイヤータグをもとに公式APIの公開データを参照します。同ツール内での情報の取り扱いは、ツール側の案内もあわせてご確認ください。
+      </p>
+
+      <h2 id="contact-info">4. お問い合わせで取得する個人情報</h2>
+      <p>
+        お問い合わせフォームでは、お名前（ニックネーム可）・メールアドレス・お問い合わせ内容をご入力いただきます。取得した情報は、お問い合わせへの回答および必要なご連絡のためにのみ利用し、目的達成後は適切に削除します。フォームの送信処理には外部のフォーム送信サービスを利用しており、送信内容は当該サービスを経由して当サイト運営者に届けられます。
+      </p>
+
+      <h2 id="external">5. 外部サービスの利用</h2>
+      <ul>
+        <li>当サイトはCloudflare, Inc.のホスティングサービスで配信しており、配信の過程でIPアドレス等のアクセス情報が同社によって処理されます。</li>
+        <li>文字の表示にGoogle Fontsを利用しており、フォントの読み込みの際にIPアドレス等がGoogleに送信されます。</li>
+        <li>noteの記事一覧は、サイトの生成時（ビルド時）に公開RSSから取得して掲載しており、閲覧時にユーザーの情報がnoteへ送信されることはありません（記事画像の表示とリンク先へ移動した場合を除きます）。</li>
+      </ul>
+
+      <h2 id="cookie">6. Cookieの無効化について</h2>
+      <p>
+        Cookieは、ブラウザの設定により受け入れを拒否したり、削除したりできます。ただし、Cookieを無効にした場合、当サイトの一部の機能が正しく動作しない可能性があります。設定方法はお使いのブラウザのヘルプをご確認ください。
+      </p>
+
+      <h2 id="disclosure">7. 個人情報の第三者提供</h2>
+      <p>当サイトは、次のいずれかに該当する場合を除き、取得した個人情報を第三者に提供しません。</p>
+      <ul>
+        <li>ご本人の同意がある場合</li>
+        <li>法令に基づき開示が求められた場合</li>
+        <li>人の生命・身体・財産の保護のために必要で、ご本人の同意を得ることが困難な場合</li>
+      </ul>
+
+      <h2 id="links">8. リンク先サイトについて</h2>
+      <p>
+        当サイトからリンクしている外部サイト（各ツールの配信先・note等を含みます）における個人情報の取り扱いについては、それぞれのサイトのプライバシーポリシーをご確認ください。当サイトは、外部サイトで提供される情報・サービスについて責任を負いません。詳しくは<a
+          href="/disclaimer/">免責事項</a
+        >をご覧ください。
+      </p>
+
+      <h2 id="change">9. プライバシーポリシーの変更</h2>
+      <p>
+        当サイトは、法令の改正や運営内容の変更にあわせて、本ポリシーを予告なく改定することがあります。改定後のポリシーは本ページに掲載した時点で効力を生じるものとします。
+      </p>
+
+      <h2 id="inquiry">10. お問い合わせ窓口</h2>
+      <p>
+        本ポリシーに関するお問い合わせは、<a href="/contact/">お問い合わせフォーム</a>よりご連絡ください。
+      </p>
+      <p class="!text-sm !text-subtle !mt-8 text-right">
+        {SITE.name}　運営者：{SITE.operator.name}
+      </p>
+    </article>
+  </div>
+</BaseLayout>

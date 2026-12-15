@@ -1,0 +1,259 @@
+---
+/**
+ * 全ページ共通レイアウト（設計書 5.2 / 5.3 / 6）
+ * - 固有の <title> / description / canonical / OGP / Twitter Card を出力
+ * - JSON-LD：全ページ共通の Organization・WebSite ＋ ページ固有（BreadcrumbList・Article・SoftwareApplication など）
+ * - AdSense：site.ts で adsenseClientId を設定したときだけ読み込み。disableAds のページでは広告コードを出しません
+ */
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import type { Crumb } from '../components/Breadcrumbs.astro';
+import logo from '../assets/images/logo.png';
+import { SITE, adsEnabled, absoluteUrl } from '../config/site';
+
+interface Props {
+  /** ページ固有タイトル（トップは省略可） */
+  title?: string;
+  description?: string;
+  /** OGP画像（/ から始まるパス、または絶対URL） */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  /** パンくず（BreadcrumbList 構造化データにも使用） */
+  breadcrumbs?: Crumb[];
+  /** ページ固有の JSON-LD ノード */
+  jsonLd?: Record<string, unknown>[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  noindex?: boolean;
+  /** プライバシーポリシー等の管理ページでは広告コードを読み込まない */
+  disableAds?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.defaultOgImage,
+  imageAlt = SITE.title,
+  type = 'website',
+  breadcrumbs,
+  jsonLd = [],
+  publishedTime,
+  modifiedTime,
+  noindex = false,
+  disableAds = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const canonical = absoluteUrl(Astro.url.pathname);
+const ogImage = /^https?:\/\//.test(image) ? image : absoluteUrl(image);
+const loadAds = adsEnabled() && !disableAds;
+
+const orgId = `${SITE.url}/#organization`;
+const websiteId = `${SITE.url}/#website`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': orgId,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    logo: { '@type': 'ImageObject', url: absoluteUrl(logo.src), width: logo.width, height: logo.height },
+    description: SITE.description,
+    foundingDate: SITE.foundingDate,
+    founder: { '@type': 'Person', name: SITE.operator.name, url: SITE.note.url },
+    sameAs: [SITE.note.url],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: absoluteUrl('/contact/'), availableLanguage: 'ja' },
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: SITE.name,
+    alternateName: SITE.tagline,
+    url: `${SITE.url}/`,
+    description: SITE.description,
+    inLanguage: 'ja-JP',
+    publisher: { '@id': orgId },
+  },
+];
+if (breadcrumbs && breadcrumbs.length > 1) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: absoluteUrl(c.path),
+    })),
+  });
+}
+graph.push(...jsonLd);
+
+const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700;800&display=swap';
+---
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>document.documentElement.classList.remove('no-js');</script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- OGP / Twitter Card -->
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Icons / Feeds -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} 記事フィード`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Fonts（表示をブロックしないよう非同期で適用） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={fontsHref} />
+    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
+
+    <slot name="head" />
+
+    <!-- 構造化データ（JSON-LD） -->
+    <script type="application/ld+json" set:html={structuredData}></script>
+
+    {
+      adsEnabled() && (
+        <>
+          <meta name="google-adsense-account" content={SITE.adsenseClientId} />
+          {loadAds && (
+            <script
+              is:inline
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClientId}`}
+              crossorigin="anonymous"
+            ></script>
+          )}
+        </>
+      )
+    }
+    {
+      SITE.gaMeasurementId && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaMeasurementId}`}></script>
+          <script is:inline define:vars={{ id: SITE.gaMeasurementId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', id);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body class="min-h-screen flex flex-col bg-white">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-teal focus:shadow"
+      >本文へスキップ</a
+    >
+    <Header />
+    <main id="main" class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer />
+
+    <button
+      id="backToTopBtn"
+      type="button"
+      aria-label="ページ上部へ戻る"
+      class="fixed bottom-6 right-6 z-30 w-10 h-10 bg-teal text-white border border-white/20 shadow-lg hover:bg-orange transition-all opacity-0 pointer-events-none translate-y-2 flex items-center justify-center"
+      tabindex="-1"
+    >
+      <Icon name="arrow-up" class="w-4 h-4" />
+    </button>
+
+    {
+      loadAds && (
+        <script is:inline>
+          document.querySelectorAll('ins.adsbygoogle').forEach(function () {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          });
+        </script>
+      )
+    }
+
+    <script>
+      // スクロール進捗バー / トップへ戻る / スクロール表示アニメーション
+      const bar = document.getElementById('scrollProgressBar');
+      const backTop = document.getElementById('backToTopBtn');
+      let ticking = false;
+      const onScroll = () => {
+        ticking = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar && max > 0) bar.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
+        if (backTop) {
+          const show = window.scrollY > 360;
+          backTop.classList.toggle('opacity-0', !show);
+          backTop.classList.toggle('pointer-events-none', !show);
+          backTop.classList.toggle('translate-y-2', !show);
+          backTop.tabIndex = show ? 0 : -1;
+        }
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(onScroll);
+          }
+        },
+        { passive: true },
+      );
+      onScroll();
+      backTop?.addEventListener('click', () => window.scrollTo({ top: 0 }));
+
+      const reveals = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window && reveals.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12 },
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>
