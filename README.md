@@ -76,7 +76,7 @@ Node.js は `.node-version`（22 系）で指定しています。
 ### 必須
 
 - [ ] **`url`**：本番 URL（末尾スラッシュなし）。canonical・OGP・sitemap・robots.txt・RSS・JSON-LD がすべてこの値から生成されます
-- [ ] **`contactFormEndpoint`**：お問い合わせフォームの送信先。[Formspree](https://formspree.io/) などでフォームを作成し、`https://formspree.io/f/xxxxxxxx` を設定します。空のままだとフォームは「準備中」表示になります（ビルド時に警告が出ます）。**AdSense 申請前に必ず設定してください**
+- [ ] **`contactFormEndpoint`**：お問い合わせフォームの送信先。送信内容は Google スプレッドシート「Wit-Hub お問い合わせ管理」に記録します。[apps-script/contact-form/README.md](apps-script/contact-form/README.md) の手順で Google Apps Script をウェブアプリとしてデプロイし、`https://script.google.com/macros/s/…/exec` を設定します。空のままだとフォームは「準備中」表示になります（ビルド時に警告が出ます）。**AdSense 申請前に必ず設定してください**
 - [ ] **運営者情報**：`operator.name` と `/about/` のプロフィール文（`src/pages/about.astro`）が実態と合っているか
 - [ ] **記事・プロダクト説明の内容確認**：`src/content/articles/*.md` と `src/data/products.ts` の記述（数値、機能、使い方の流れなど）が実際のツールと一致しているか
 - [ ] **プライバシーポリシー / 免責事項**：`src/pages/privacy.astro`・`src/pages/disclaimer.astro` の内容と制定日

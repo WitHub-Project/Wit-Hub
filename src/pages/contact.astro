@@ -11,7 +11,9 @@ const crumbs = [
 const endpoint = SITE.contactFormEndpoint;
 const ready = /^https:\/\//.test(endpoint);
 if (!ready) {
-  console.warn('[contact] SITE.contactFormEndpoint が未設定です。公開前に Formspree 等の送信先を設定してください。');
+  console.warn(
+    '[contact] SITE.contactFormEndpoint が未設定です。公開前に Google Apps Script のウェブアプリ URL を設定してください（apps-script/contact-form/README.md）。',
+  );
 }
 const inputClass =
   'w-full px-3.5 py-2.5 text-sm border border-[#cfd4dc] bg-white focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/15 transition';
@@ -72,7 +74,6 @@ const inputClass =
         <div class="hidden" aria-hidden="true">
           <label>この欄は空のままにしてください<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
         </div>
-        <input type="hidden" name="_subject" value={`【${SITE.name}】お問い合わせ`} />
 
         <button
           type="submit"
@@ -108,12 +109,16 @@ const inputClass =
       const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (button) button.disabled = true;
       try {
-        const res = await fetch(form.getAttribute('action')!, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' },
+        // Apps Script のウェブアプリはプリフライト（OPTIONS）に応答できないため、
+        // カスタムヘッダーを付けず、application/x-www-form-urlencoded で送る
+        const body = new URLSearchParams();
+        new FormData(form).forEach((value, key) => {
+          if (typeof value === 'string') body.append(key, value);
         });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await fetch(form.getAttribute('action')!, { method: 'POST', body });
+        // 受信側で失敗しても HTTP 200 が返ることがあるため、応答の ok を確認する
+        const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+        if (!res.ok || data?.ok !== true) throw new Error(String(res.status));
         form.reset();
         show(true, 'お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご連絡いたします。');
       } catch {

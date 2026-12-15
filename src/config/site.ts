@@ -37,10 +37,13 @@ export const SITE = {
     handle: 'minomako39',
   },
 
-  /** ★ お問い合わせフォームの送信先（Formspree など POST を受け付けるエンドポイント）
-   *  例: 'https://formspree.io/f/xxxxxxxx'
+  /** ★ お問い合わせフォームの送信先（Google Apps Script のウェブアプリ URL）
+   *  送信内容は Google スプレッドシート「Wit-Hub お問い合わせ管理」に記録されます。
+   *  設置手順は apps-script/contact-form/README.md を参照してください。
+   *  例: 'https://script.google.com/macros/s/xxxxxxxx/exec'
    *  空のままだとフォームは「準備中」表示になり、送信ボタンは無効になります。 */
-  contactFormEndpoint: '',
+  contactFormEndpoint:
+    'https://script.google.com/macros/s/AKfycbwhW6xZYQW321OyLf9C1d32zXPYVwQIzdk0I5Ts4LWzPnurrSius_1HOc4l9sHMqxgr/exec',
 
   /** ★ Google AdSense のパブリッシャーID（例: 'ca-pub-1234567890123456'）
    *  設定すると <head> に AdSense コードと所有権確認メタタグが出力され、ads.txt も自動生成されます。
