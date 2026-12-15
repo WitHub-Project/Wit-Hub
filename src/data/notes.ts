@@ -2,7 +2,13 @@
  * note（外部メディア）の記事一覧をビルド時に RSS から取得します。
  *
  * - 取得はビルド時に1回だけ（静的HTMLに焼き込み）。ブラウザからnoteへの通信は発生しません。
- * - 取得に失敗した場合（オフライン・タイムアウト・形式変更）は、下の FALLBACK_NOTES を使ってビルドを継続します。
+ * - 取得は最大3回まで再試行します。
+ * - それでも失敗した場合（オフライン・タイムアウト・形式変更）:
+ *   - Cloudflare Pages 上のビルド（CF_PAGES=1）では、ビルドを失敗させます。
+ *     → 公開中のサイトは前回の正常なデプロイのまま残り、note 記事がサンプルに置き換わることはありません。
+ *   - ローカルのビルドでは、下の FALLBACK_NOTES を使ってビルドを継続します。
+ *   - 環境変数 NOTE_RSS_STRICT=1 / 0 で、この挙動を明示的に切り替えられます
+ *     （note 側の長期障害時に Cloudflare でサンプル表示のまま公開したい場合は NOTE_RSS_STRICT=0）。
  * - note 記事は本文を転載せず「タイトル・日付・サムネイル・冒頭の要約」のカード紹介＋外部リンクに留め、重複コンテンツを避けます。
  */
 import type { ImageMetadata } from 'astro';
@@ -71,6 +77,18 @@ const FALLBACK_NOTES: NoteItem[] = [
 
 const MAX_ITEMS = 20;
 const FETCH_TIMEOUT_MS = 10_000;
+/** 失敗時の再試行までの待ち時間（ミリ秒）。要素数 + 1 が最大試行回数 */
+const RETRY_DELAYS_MS = [2_000, 5_000];
+
+/** RSS が取れないときにビルドを失敗させるか（既定：Cloudflare Pages 上のビルドのみ） */
+const isStrict = (): boolean => {
+  const flag = process.env.NOTE_RSS_STRICT;
+  if (flag === '1' || flag === 'true') return true;
+  if (flag === '0' || flag === 'false') return false;
+  return process.env.CF_PAGES === '1';
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const stripHtml = (html: string): string =>
   html
@@ -134,13 +152,37 @@ async function fetchNotes(): Promise<NoteItem[]> {
   }
 }
 
+async function fetchNotesWithRetry(): Promise<NoteItem[]> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) {
+      console.warn(`[notes] RSSの取得を再試行します（${attempt + 1}回目）`);
+      await sleep(RETRY_DELAYS_MS[attempt - 1]);
+    }
+    try {
+      return await fetchNotes();
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
 let cache: Promise<NoteItem[]> | null = null;
 
 /** note記事（新しい順）。ビルド中は1回だけ取得してキャッシュします。 */
 export function getNotes(): Promise<NoteItem[]> {
   if (!cache) {
-    cache = fetchNotes().catch((err) => {
-      console.warn(`[notes] RSSの取得に失敗したため同梱のフォールバックを使用します: ${err?.message ?? err}`);
+    cache = fetchNotesWithRetry().catch((err) => {
+      const reason = (err as Error)?.message ?? String(err);
+      if (isStrict()) {
+        throw new Error(
+          `[notes] note の RSS（${SITE.note.rss}）を取得できなかったため、ビルドを中止しました: ${reason}\n` +
+            '公開中のサイトは前回のデプロイのまま変わりません。時間をおいて再ビルドしてください。' +
+            '（サンプル表示のまま公開する場合は環境変数 NOTE_RSS_STRICT=0 を設定）',
+        );
+      }
+      console.warn(`[notes] RSSの取得に失敗したため同梱のフォールバックを使用します: ${reason}`);
       return FALLBACK_NOTES;
     });
   }

@@ -124,8 +124,23 @@ draft: false                  # true でビルド対象外
 `src/data/notes.ts` がビルド時に `https://note.com/minomako39/rss` を取得し、トップのピックアップ・新着記事・記事一覧に表示します。
 
 - note の記事は外部リンク（`note ↗`）として表示し、サイト内にコピーはしません
-- RSS の取得に失敗した場合は、同梱のサンプル（`FALLBACK_NOTES`）で表示してビルドは継続します
-- **note の新着を反映するには再ビルドが必要**です。定期的に反映したい場合は、Cloudflare Pages の **設定 → ビルド → デプロイフック** で URL を発行し、GitHub Actions の `schedule` や Cloudflare Workers の Cron Trigger から 1 日 1 回 POST すると自動で再デプロイされます
+- RSS の取得は失敗時に最大 3 回まで再試行します。それでも取れなかった場合は次のとおりです
+  - **Cloudflare Pages でのビルド**：ビルドを失敗させます。公開中のサイトは前回のデプロイのまま残るので、note 記事がサンプルに置き換わることはありません
+  - **ローカルでのビルド**：同梱のサンプル（`FALLBACK_NOTES`）で表示してビルドを続けます
+  - note 側の長期障害などで、Cloudflare でもサンプル表示のまま公開したい場合は、Cloudflare Pages の環境変数に `NOTE_RSS_STRICT` = `0` を設定してください
+
+### 毎日の自動反映（GitHub Actions）
+
+note の新着はビルド時に取り込むため、`.github/workflows/daily-rebuild.yml` が **毎日 6:17（日本時間）** に Cloudflare Pages の再ビルドを依頼します。使い始めるには次の 2 つの設定が必要です。
+
+1. **Cloudflare**：Pages プロジェクトの **設定 → ビルド → デプロイフック** で「フックを追加」（名前は任意、ブランチは `main`）し、表示された URL をコピー
+2. **GitHub**：リポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `CLOUDFLARE_DEPLOY_HOOK_URL`、値にコピーした URL を登録
+
+- 登録後、GitHub の **Actions** タブ → 「Daily rebuild (note RSS)」→ **Run workflow** で手動実行すると、すぐに動作を確認できます
+- シークレットが未登録の間は、警告を出して何もせずに終了します
+- 実行時刻を変えるときは、ワークフローの `cron` を書き換えます（UTC 指定。日本時間から 9 時間引いた時刻）
+- デプロイフックの URL を知っている人は誰でもビルドを起動できるため、URL は公開しないでください（漏れた場合は Cloudflare でフックを削除して作り直します）
+- 1 日 1 回のビルドなら、Cloudflare Pages 無料プランのビルド上限（月 500 回）にも GitHub Actions の無料枠にも十分収まります
 
 ---
 
@@ -144,6 +159,7 @@ src/
   assets/images/          最適化対象の画像
   styles/global.css       デザイントークンと共通スタイル
 public/                   favicon・OGP 既定画像・_headers
+.github/workflows/         note 新着を反映する毎日の再ビルド
 ```
 
 ### 生成される主な URL
