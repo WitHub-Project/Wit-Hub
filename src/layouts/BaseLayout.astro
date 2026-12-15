@@ -92,8 +92,30 @@ if (breadcrumbs && breadcrumbs.length > 1) {
 graph.push(...jsonLd);
 
 const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-const fontsHref =
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700;800&display=swap';
+// 使っているウェイトだけを指定します（Noto Sans JP は 400〜700 を1本の可変フォントで、明朝は見出しの 700 のみ）。
+// ウェイトを列挙すると Google Fonts の CSS が @font-face 約740件・約690KB に膨らむため、範囲指定で約250件・約230KB に抑えています。
+// ウェイトを増やすとき（例：明朝の 800）はここに追加してください。
+const fontsHref = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..700&family=Shippori+Mincho:wght@700&display=swap';
+
+// ページ切り替えの高速化（Speculation Rules）：
+// Chrome / Edge では、サイト内リンクにホバー（約200ms）またはタップした時点で遷移先を裏で事前描画し、クリックで即座に表示します。
+// 新しいタブで開くリンク・ページ内リンク・フィード等のファイルは対象外。個別に外したいリンクには data-no-prerender を付けてください。
+// 非対応ブラウザ（Safari・Firefox）では astro.config.mjs の prefetch（HTMLの先読み）だけが効きます。
+const speculationRules = JSON.stringify({
+  prerender: [
+    {
+      source: 'document',
+      where: {
+        and: [
+          { href_matches: '/*' },
+          { not: { href_matches: ['/rss.xml', '/sitemap*', '/*.txt', '/*.xml'] } },
+          { not: { selector_matches: '[target=_blank], [download], [href^="#"], [data-no-prerender]' } },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+});
 ---
 
 <!doctype html>
@@ -143,6 +165,9 @@ const fontsHref =
 
     <!-- 構造化データ（JSON-LD） -->
     <script type="application/ld+json" set:html={structuredData}></script>
+
+    <!-- サイト内遷移の事前描画（対応ブラウザのみ。非対応ブラウザでは無視されます） -->
+    <script is:inline type="speculationrules" set:html={speculationRules}></script>
 
     {
       adsEnabled() && (

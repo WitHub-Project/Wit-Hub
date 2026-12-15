@@ -15,3 +15,22 @@
   Cache-Control: public, max-age=604800
 /apple-touch-icon.png
   Cache-Control: public, max-age=604800
+
+# ページ（HTML）は60秒だけブラウザにキャッシュ
+# 先読み（prefetch）したHTMLを、クリック時にそのまま使えるようにするため（特に Safari・Firefox 向け）。
+# 公開・更新の反映がブラウザ側で最大60秒遅れることがあります。/_astro/* と重なると値が連結されるため、パスを個別に列挙しています。
+# 新しい種類のページを追加したときは、必要に応じてここにも追加してください（未記載のページは従来どおり毎回取得）。
+/
+  Cache-Control: public, max-age=60
+/articles/*
+  Cache-Control: public, max-age=60
+/products/*
+  Cache-Control: public, max-age=60
+/about/
+  Cache-Control: public, max-age=60
+/contact/
+  Cache-Control: public, max-age=60
+/privacy/
+  Cache-Control: public, max-age=60
+/disclaimer/
+  Cache-Control: public, max-age=60

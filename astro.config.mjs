@@ -37,6 +37,13 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // サイト内リンクのHTMLを、画面に入った時点で低優先度で先読みします（スマホでも効くよう viewport）。
+  // Chrome / Edge ではさらに BaseLayout の Speculation Rules で、ホバー・タップ直前にページ全体を事前描画します。
+  // 通信量を抑える設定（データセーバー・2G）の端末では Astro が自動で先読みを止めます。
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
   integrations: [
     sitemap({
       filter: (page) => !/\/404\/?$/.test(page),
