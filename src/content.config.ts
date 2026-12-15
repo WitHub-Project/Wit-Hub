@@ -10,8 +10,11 @@ const articles = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
   schema: ({ image }) =>
     z.object({
-      /** 記事タイトル（<title> と h1） */
+      /** 記事タイトル（h1。seoTitle が未指定なら <title> にも使用） */
       title: z.string(),
+      /** 検索結果・ブラウザタブ用の短いタイトル（任意）。記事タイトルが長いと検索結果で途中までしか表示されないため、
+       *  32字前後に収めたいときに指定します。未指定なら title を使います。h1 は常に title です。 */
+      seoTitle: z.string().optional(),
       /** 検索結果・OGP・一覧に表示する要約（80〜120字目安） */
       description: z.string(),
       /** タイトル上の小見出し（例：データ分析の裏側） */

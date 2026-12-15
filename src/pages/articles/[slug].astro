@@ -66,13 +66,23 @@ const jsonLd = [
     publisher: { '@id': `${SITE.url}/#organization` },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     isPartOf: { '@id': `${SITE.url}/#website` },
-    ...(product ? { about: { '@type': 'SoftwareApplication', name: product.name, url: product.url } } : {}),
+    // プロダクト詳細ページの SoftwareApplication と同じ @id で紐付け、記事とプロダクトを同一エンティティとして認識させます
+    ...(product
+      ? {
+          about: {
+            '@type': 'SoftwareApplication',
+            '@id': `${absoluteUrl(`/products/${product.id}/`)}#app`,
+            name: product.name,
+            url: product.url,
+          },
+        }
+      : {}),
   },
 ];
 ---
 
 <BaseLayout
-  title={data.title}
+  title={data.seoTitle ?? data.title}
   description={data.description}
   image={data.image.src}
   imageAlt={data.imageAlt}
