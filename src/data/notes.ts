@@ -4,7 +4,7 @@
  * - 取得はビルド時に1回だけ（静的HTMLに焼き込み）。ブラウザからnoteへの通信は発生しません。
  * - 取得は最大3回まで再試行します。
  * - それでも失敗した場合（オフライン・タイムアウト・形式変更）:
- *   - Cloudflare Pages 上のビルド（CF_PAGES=1）では、ビルドを失敗させます。
+ *   - Cloudflare 上のビルド（Workers Builds：WORKERS_CI=1 / Pages：CF_PAGES=1）では、ビルドを失敗させます。
  *     → 公開中のサイトは前回の正常なデプロイのまま残り、note 記事がサンプルに置き換わることはありません。
  *   - ローカルのビルドでは、下の FALLBACK_NOTES を使ってビルドを継続します。
  *   - 環境変数 NOTE_RSS_STRICT=1 / 0 で、この挙動を明示的に切り替えられます
@@ -80,12 +80,12 @@ const FETCH_TIMEOUT_MS = 10_000;
 /** 失敗時の再試行までの待ち時間（ミリ秒）。要素数 + 1 が最大試行回数 */
 const RETRY_DELAYS_MS = [2_000, 5_000];
 
-/** RSS が取れないときにビルドを失敗させるか（既定：Cloudflare Pages 上のビルドのみ） */
+/** RSS が取れないときにビルドを失敗させるか（既定：Cloudflare 上のビルドのみ） */
 const isStrict = (): boolean => {
   const flag = process.env.NOTE_RSS_STRICT;
   if (flag === '1' || flag === 'true') return true;
   if (flag === '0' || flag === 'false') return false;
-  return process.env.CF_PAGES === '1';
+  return process.env.WORKERS_CI === '1' || process.env.CF_PAGES === '1';
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -5,7 +5,8 @@
  */
 
 export const SITE = {
-  /** ★ 本番URL（末尾スラッシュなし）。独自ドメインを Cloudflare Pages に接続したらここを変更してください。
+  /** ★ 本番URL（末尾スラッシュなし）。Cloudflare Workers の初回デプロイ後に表示される https://wit-hub.<サブドメイン>.workers.dev
+   *  （独自ドメインを接続したらそのドメイン）に書き換えてください。
    *  canonical / OGP / sitemap / robots.txt / RSS / JSON-LD がすべてこの値から生成されます。 */
   url: 'https://wit-hub.pages.dev',
 

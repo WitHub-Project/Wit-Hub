@@ -3,7 +3,7 @@
 「知恵とデータで、日常の判断を研ぎ澄ます。」— Wit-Hub 公式サイト（プロダクトハブ＆メディア）のソースです。
 
 - **Astro（静的サイト生成）+ Tailwind CSS v4 + Markdown 記事**
-- 全ページを HTML として事前生成し、Cloudflare Pages で配信する想定です
+- 全ページを HTML として事前生成し、Cloudflare Workers（静的アセット）で配信します
 - SEO（canonical / OGP / 構造化データ / sitemap / robots.txt / RSS）と Google AdSense 審査に必要なページ・設定を組み込み済みです
 
 ---
@@ -16,32 +16,54 @@ npm run dev       # http://localhost:4321 で開発サーバー
 npm run build     # dist/ に本番ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run check     # 型・テンプレートのチェック
+npm run deploy    # ビルドして Cloudflare Workers に手動デプロイ（通常は Git 連携で自動）
 ```
 
 Node.js **22.23.4 以上**が必要です（`.node-version` で 22 系を指定しています）。
 
 ---
 
-## 2. Cloudflare Pages との接続
+## 2. Cloudflare Workers との接続
 
-1. Cloudflare ダッシュボード → **Workers & Pages** → **作成** → **Pages** → **Git に接続** でこのリポジトリを選択
-2. ビルド設定
+配信設定は **`wrangler.jsonc`** にあります。Worker のスクリプトは持たず、`dist/` の静的ファイルだけを配信します。
+
+| 設定 | 内容 |
+| --- | --- |
+| `name` | `wit-hub`（ダッシュボード上の Worker 名もこれに合わせてください） |
+| `assets.directory` | `./dist` |
+| `assets.html_handling` | `auto-trailing-slash`：`/about` → `/about/` に 307 リダイレクト |
+| `assets.not_found_handling` | `404-page`：存在しない URL には `404.html` をステータス 404 で返す |
+
+### Git 連携（Workers Builds）で自動デプロイする
+
+1. Cloudflare ダッシュボード → **Workers & Pages** → **作成** → **リポジトリをインポート**（Import a repository）
+2. GitHub アカウントを接続し、`WitHub-Project/Wit-Hub` を選択
+   - 初回は GitHub App「Cloudflare Workers & Pages」を **WitHub-Project 組織にインストール**する画面が出ます（組織のオーナー権限が必要です）
+3. 設定を確認して **デプロイ**
 
    | 項目 | 値 |
    | --- | --- |
-   | フレームワーク プリセット | Astro |
+   | プロジェクト名（Worker 名） | `wit-hub` |
    | ビルドコマンド | `npm run build` |
-   | ビルド出力ディレクトリ | `dist` |
-   | 環境変数（任意） | `NODE_VERSION` = `22`（`.node-version` があれば不要） |
+   | デプロイコマンド | `npx wrangler deploy`（既定のまま） |
+   | ルートディレクトリ | `/`（既定のまま） |
+   | 本番ブランチ | `main` |
 
-3. 初回デプロイ後、**カスタムドメイン** タブで独自ドメインを追加
-4. 独自ドメインを使う場合は、`src/config/site.ts` の `url` をそのドメインに書き換えて再デプロイ（下記チェックリスト参照）
+4. 以降は `main` に push するたびに、自動でビルド・デプロイされます
+5. 初回デプロイ後に表示される `https://wit-hub.<サブドメイン>.workers.dev` を、`src/config/site.ts` の `url` に設定して push します（独自ドメインを使う場合は次項）
 
-補足
+Node.js は `.node-version`（22 系）で指定しています。
 
-- `public/_headers` でセキュリティヘッダーと静的アセットの長期キャッシュを設定しています
-- 存在しない URL には `dist/404.html`（noindex）が自動で返ります
-- `*.pages.dev` のプレビュー用 URL は Cloudflare 側で自動的に noindex になります。本番の `*.pages.dev` を独自ドメインへ寄せたい場合は、Cloudflare の **Bulk Redirects** で 301 リダイレクトを設定してください
+### 独自ドメイン
+
+1. ドメインを Cloudflare の DNS で管理している状態で、Worker の **設定 → ドメインとルート → 追加 → カスタムドメイン** から登録
+2. `src/config/site.ts` の `url` をそのドメインに書き換えて push
+3. 検索エンジンに同じ内容が 2 か所で見えないよう、同じ画面で `workers.dev` のルートを無効にします（または `wrangler.jsonc` に `"workers_dev": false` を追加）
+
+### 補足
+
+- `public/_headers` でセキュリティヘッダーと静的アセットの長期キャッシュを設定しています（ビルド時に `dist/` へコピーされ、Workers が読み取ります。ファイル自体は公開されません）
+- `main` 以外のブランチに push すると、Workers Builds がプレビュー用のバージョンを作ります。canonical は常に `site.ts` の `url` を指すため、本番の評価には影響しません
 
 ---
 
@@ -125,22 +147,22 @@ draft: false                  # true でビルド対象外
 
 - note の記事は外部リンク（`note ↗`）として表示し、サイト内にコピーはしません
 - RSS の取得は失敗時に最大 3 回まで再試行します。それでも取れなかった場合は次のとおりです
-  - **Cloudflare Pages でのビルド**：ビルドを失敗させます。公開中のサイトは前回のデプロイのまま残るので、note 記事がサンプルに置き換わることはありません
+  - **Cloudflare でのビルド**：ビルドを失敗させます。公開中のサイトは前回のデプロイのまま残るので、note 記事がサンプルに置き換わることはありません
   - **ローカルでのビルド**：同梱のサンプル（`FALLBACK_NOTES`）で表示してビルドを続けます
-  - note 側の長期障害などで、Cloudflare でもサンプル表示のまま公開したい場合は、Cloudflare Pages の環境変数に `NOTE_RSS_STRICT` = `0` を設定してください
+  - note 側の長期障害などで、Cloudflare でもサンプル表示のまま公開したい場合は、Worker の **設定 → ビルド → 変数とシークレット** に `NOTE_RSS_STRICT` = `0` を設定してください
 
 ### 毎日の自動反映（GitHub Actions）
 
-note の新着はビルド時に取り込むため、`.github/workflows/daily-rebuild.yml` が **毎日 6:17（日本時間）** に Cloudflare Pages の再ビルドを依頼します。使い始めるには次の 2 つの設定が必要です。
+note の新着はビルド時に取り込むため、`.github/workflows/daily-rebuild.yml` が **毎日 6:17（日本時間）** に Cloudflare Workers の再ビルドを依頼します。使い始めるには次の 2 つの設定が必要です。
 
-1. **Cloudflare**：Pages プロジェクトの **設定 → ビルド → デプロイフック** で「フックを追加」（名前は任意、ブランチは `main`）し、表示された URL をコピー
+1. **Cloudflare**：**Workers & Pages** → `wit-hub` → **設定 → ビルド → デプロイフック** でフックを作成（名前は任意、ブランチは `main`）し、表示された URL をコピー
 2. **GitHub**：リポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `CLOUDFLARE_DEPLOY_HOOK_URL`、値にコピーした URL を登録
 
 - 登録後、GitHub の **Actions** タブ → 「Daily rebuild (note RSS)」→ **Run workflow** で手動実行すると、すぐに動作を確認できます
 - シークレットが未登録の間は、警告を出して何もせずに終了します
 - 実行時刻を変えるときは、ワークフローの `cron` を書き換えます（UTC 指定。日本時間から 9 時間引いた時刻）
 - デプロイフックの URL を知っている人は誰でもビルドを起動できるため、URL は公開しないでください（漏れた場合は Cloudflare でフックを削除して作り直します）
-- 1 日 1 回のビルドなら、Cloudflare Pages 無料プランのビルド上限（月 500 回）にも GitHub Actions の無料枠にも十分収まります
+- 1 日 1 回のビルド（1 回 1〜2 分程度）なら、Workers Builds 無料プランのビルド時間（月 3,000 分）にも GitHub Actions の無料枠にも十分収まります
 
 ---
 
@@ -159,6 +181,7 @@ src/
   assets/images/          最適化対象の画像
   styles/global.css       デザイントークンと共通スタイル
 public/                   favicon・OGP 既定画像・_headers
+wrangler.jsonc            Cloudflare Workers の配信設定
 .github/workflows/         note 新着を反映する毎日の再ビルド
 ```
 

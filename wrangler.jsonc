@@ -1,0 +1,15 @@
+// Cloudflare Workers の設定（静的サイトとして dist/ を配信します。Worker のスクリプトはありません）
+// Workers Builds（Git 連携）では、ビルドコマンド `npm run build` のあとに `npx wrangler deploy` がこの設定で実行されます。
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Cloudflare ダッシュボード上の Worker 名と一致させる必要があります
+  "name": "wit-hub",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist",
+    // /about → /about/ へリダイレクト（Astro の trailingSlash: 'always' に合わせる）
+    "html_handling": "auto-trailing-slash",
+    // 存在しない URL には dist/404.html をステータス 404 で返す
+    "not_found_handling": "404-page"
+  }
+}

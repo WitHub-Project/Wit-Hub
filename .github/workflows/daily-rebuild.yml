@@ -1,10 +1,10 @@
-# note の新着記事を毎日サイトに反映するため、Cloudflare Pages を定期的に再ビルドします。
+# note の新着記事を毎日サイトに反映するため、Cloudflare Workers を定期的に再ビルドします。
 #
-# 仕組み：このワークフローが Cloudflare Pages の「デプロイフック」URL を呼ぶ
-#        → Cloudflare が main ブランチをビルド → ビルド中に note の RSS を取得して最新の記事一覧を生成
+# 仕組み：このワークフローが Workers Builds の「デプロイフック」URL を呼ぶ
+#        → Cloudflare が main ブランチをビルドしてデプロイ → ビルド中に note の RSS を取得して最新の記事一覧を生成
 #
 # 事前準備（README「5. note 記事の取り込み」参照）
-#   1. Cloudflare Pages：設定 → ビルド → デプロイフック で、ブランチ main のフックを作成して URL をコピー
+#   1. Cloudflare：Workers & Pages → wit-hub → 設定 → ビルド → デプロイフック で、ブランチ main のフックを作成して URL をコピー
 #   2. GitHub：Settings → Secrets and variables → Actions → New repository secret
 #      名前 CLOUDFLARE_DEPLOY_HOOK_URL、値にコピーした URL を登録
 #
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Cloudflare Pages の再ビルドを依頼
+      - name: Cloudflare Workers の再ビルドを依頼
         env:
           DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
         run: |
@@ -40,4 +40,4 @@ jobs:
           fi
           curl --fail --silent --show-error --retry 3 --retry-delay 15 \
             --request POST --output /dev/null "$DEPLOY_HOOK_URL"
-          echo "Cloudflare Pages の再ビルドを依頼しました。進行状況は Cloudflare のダッシュボードで確認できます。"
+          echo "Cloudflare Workers の再ビルドを依頼しました。進行状況は Cloudflare のダッシュボードで確認できます。"
