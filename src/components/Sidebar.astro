@@ -61,9 +61,7 @@ const ranking = rankArticles(await getArticles(), 5);
         PRODUCTS.map((p) => (
           <li class="py-3.5 flex items-center gap-3.5 group">
             <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/products/${p.id}/`}
               class="w-11 h-11 shrink-0 border border-line bg-white p-1.5 flex items-center justify-center group-hover:border-teal transition-colors"
               tabindex="-1"
               aria-hidden="true"
@@ -75,20 +73,20 @@ const ranking = rankArticles(await getArticles(), 5);
                 <span class="text-[10px] font-bold text-orange">{p.shortLabel}</span>
                 <span class="text-[10px] text-faint">· {p.status}</span>
               </div>
-              <a
-                href={p.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[13px] font-bold text-ink group-hover:text-teal block truncate transition-colors"
-              >
+              <a href={`/products/${p.id}/`} class="text-[13px] font-bold text-ink group-hover:text-teal block truncate transition-colors">
                 {p.name}
-                <span class="sr-only">（外部サイト・新しいタブで開きます）</span>
               </a>
               <p class="text-[11px] text-[#6b6f76] truncate mt-0.5">{p.tagline}</p>
             </div>
-            <span class="p-1.5 text-faint group-hover:text-teal shrink-0 transition-colors" aria-hidden="true">
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.name}を開く（外部サイト）`}
+              class="p-1.5 text-faint hover:text-teal shrink-0 transition-colors"
+            >
               <Icon name="arrow-up-right" class="w-4 h-4" />
-            </span>
+            </a>
           </li>
         ))
       }

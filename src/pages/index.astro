@@ -90,7 +90,7 @@ const jsonLd = [
         {
           PRODUCTS.map((p) => (
             <article class="shrink-0 w-full sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] bg-white rounded-[14px] border border-line hover:border-teal hover:-translate-y-1 hover:shadow-[0_16px_34px_-16px_rgba(15,76,99,0.16)] transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-              <a href={p.url} target="_blank" rel="noopener noreferrer" class="block p-5 flex-1">
+              <a href={`/products/${p.id}/`} class="block p-5 flex-1">
                 <div class="flex items-center gap-3.5 mb-3.5">
                   <span class="w-14 h-14 rounded-xl border border-line bg-paper-2 p-2 shrink-0 flex items-center justify-center group-hover:border-teal transition-colors">
                     <Image src={p.icon} alt="" width={80} height={80} class="w-full h-full object-contain" />
@@ -110,7 +110,6 @@ const jsonLd = [
                     <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-paper text-[#4b5057]">{f}</span>
                   ))}
                 </span>
-                <span class="sr-only">（外部サイト・新しいタブで開きます）</span>
               </a>
               <div class="px-5 py-3 bg-paper-2 border-t border-line-soft flex items-center justify-between text-xs">
                 <a href={`/products/${p.id}/`} class="font-bold text-muted hover:text-teal transition-colors">
