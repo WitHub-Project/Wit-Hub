@@ -110,7 +110,7 @@ export const PRODUCTS: Product[] = [
     name: '寄り添いノート',
     alternateName: 'Yorisoi Note',
     shortLabel: '介護・福祉',
-    status: 'デモ版',
+    status: '公開中',
     localOnly: true,
     icon: kaigoIcon,
     tagline: '認知症ケアの声かけを、端末の中のAIで支える。',
