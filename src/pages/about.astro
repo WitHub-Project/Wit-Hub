@@ -100,10 +100,6 @@ const jsonLd = [
                 <td class="border border-line px-3 py-2.5 break-all">{SITE.url}/</td>
               </tr>
               <tr>
-                <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">運営者</th>
-                <td class="border border-line px-3 py-2.5">{SITE.operator.name}（{SITE.operator.editorialName}）</td>
-              </tr>
-              <tr>
                 <th class="bg-paper border border-line px-3 py-2.5 text-left align-top">開設日</th>
                 <td class="border border-line px-3 py-2.5">{formatDateLong(new Date(`${SITE.foundingDate}T00:00:00+09:00`))}</td>
               </tr>
@@ -124,15 +120,6 @@ const jsonLd = [
           AI・Web開発・ロボティクス（ROS 2など）を中心に、新しい技術を実際に試して形にすることをテーマに活動しています。チームでのロボット制作のほか、AI・Unity・Blender・Webサイト制作など幅広い分野に取り組み、最新AIモデルの検証記事をnoteで継続的に発信しています。
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a
-            href={SITE.note.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="!no-underline px-4 py-2 border border-[#cfd4dc] !text-ink text-xs font-bold hover:border-teal inline-flex items-center gap-1"
-          >
-            <span>note（{SITE.note.handle}）</span>
-            <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange" />
-          </a>
           <a href="/contact/" class="!no-underline px-4 py-2 bg-teal !text-white text-xs font-bold hover:bg-teal-deep">お問い合わせはこちら</a>
         </div>
 
