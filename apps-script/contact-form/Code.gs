@@ -21,6 +21,20 @@ const MAX_LENGTH = { name: 80, email: 200, topic: 100, message: 4000 };
 // 10 分間に受け付ける件数の上限（大量送信でシートやメール送信枠が埋まるのを防ぐ）
 const MAX_POSTS_PER_10_MINUTES = 30;
 
+// 同じメールアドレスから 1 時間に受け付ける件数の上限
+const MAX_POSTS_PER_EMAIL_PER_HOUR = 3;
+
+// 内容に書けるリンク（http:// や https://）の数の上限。お名前にはリンクを書けない
+const MAX_LINKS_IN_MESSAGE = 3;
+
+// 受け付ける種別。3つのサイトのフォームの選択肢と同じ 11 通り（スプレッドシートの「選択肢」タブとも同じ）。
+// 寄り添いノートと大家さんになる前には、種別の頭にサイト名を付けて送る。
+// どれかのサイトで選択肢を変えたときは、ここも合わせて書き換え、再デプロイする（合わない種別は invalid_topic で断る）
+const HUB_TOPICS = ['プロダクトの不具合・機能要望', '記事について', 'その他のお問い合わせ'];
+const WELFARE_TOPICS = HUB_TOPICS.map((t) => '寄り添いノート：' + t);
+const LANDLORD_TOPICS = ['使い方', '計算や判定について', '不具合', '掲載・取材', 'その他'].map((t) => '大家さんになる前に：' + t);
+const ALLOWED_TOPICS = new Set([...HUB_TOPICS, ...WELFARE_TOPICS, ...LANDLORD_TOPICS]);
+
 function doPost(e) {
   try {
     const p = (e && e.parameter) || {};
@@ -35,6 +49,10 @@ function doPost(e) {
 
     if (!name || !email || !message) return json_({ ok: false, error: 'missing_fields' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, error: 'invalid_email' });
+    if (!ALLOWED_TOPICS.has(topic)) return json_({ ok: false, error: 'invalid_topic' });
+    if (countLinks_(name) > 0 || countLinks_(message) > MAX_LINKS_IN_MESSAGE) {
+      return json_({ ok: false, error: 'too_many_links' });
+    }
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -44,7 +62,12 @@ function doPost(e) {
       const cache = CacheService.getScriptCache();
       const recent = Number(cache.get('recent_posts') || 0);
       if (recent >= MAX_POSTS_PER_10_MINUTES) return json_({ ok: false, error: 'too_many_requests' });
+      // メールアドレスそのものはキャッシュに置かず、ハッシュで数える
+      const emailKey = 'email_' + sha256_(email.toLowerCase());
+      const fromSameEmail = Number(cache.get(emailKey) || 0);
+      if (fromSameEmail >= MAX_POSTS_PER_EMAIL_PER_HOUR) return json_({ ok: false, error: 'too_many_requests' });
       cache.put('recent_posts', String(recent + 1), 600);
+      cache.put(emailKey, String(fromSameEmail + 1), 3600);
 
       const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
       if (!sheet) throw new Error('タブが見つかりません: ' + SHEET_NAME);
@@ -83,6 +106,16 @@ function doGet() {
 function clean_(value, maxLength) {
   const text = String(value == null ? '' : value);
   return text.replace(/\r\n?/g, '\n').trim().slice(0, maxLength);
+}
+
+// http:// か https:// で始まるリンクの数
+function countLinks_(text) {
+  return (text.match(/https?:\/\//gi) || []).length;
+}
+
+function sha256_(text) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
+  return bytes.map((b) => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
 }
 
 // 先頭に ' を付けて文字列として書き込む。
