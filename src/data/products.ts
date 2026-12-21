@@ -116,7 +116,7 @@ export const PRODUCTS: Product[] = [
     icon: kaigoIcon,
     tagline: '認知症ケアの声かけを、端末の中のAIで支える。',
     summary:
-      'バリデーション・メソッドにもとづく認知症ケアの声かけを、端末内のローカルAIでサポートする道具（デモ版・未監修）。',
+      'バリデーション・メソッドにもとづく認知症ケアの声かけを、端末内のローカルAIでサポートする道具。',
     url: 'https://welfare.withub.jp/',
     features: ['端末内AI処理', 'バリデーション・メソッド', 'プライバシー配慮', 'デモ版・未監修'],
     detailOverview:
