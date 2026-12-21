@@ -32,9 +32,9 @@ export const SITE = {
 
   /** note 連携 */
   note: {
-    url: 'https://note.com/minomako39',
-    rss: 'https://note.com/minomako39/rss',
-    handle: 'minomako39',
+    url: 'https://note.com/funame',
+    rss: 'https://note.com/funame/rss',
+    handle: 'funame',
   },
 
   /** ★ お問い合わせフォームの送信先（Google Apps Script のウェブアプリ URL）

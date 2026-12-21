@@ -145,7 +145,7 @@ draft: false                  # true でビルド対象外
 
 ## 5. note 記事の取り込み
 
-`src/data/notes.ts` がビルド時に `https://note.com/minomako39/rss` を取得し、トップのピックアップ・新着記事・記事一覧に表示します。
+`src/data/notes.ts` がビルド時に `https://note.com/funame/rss` を取得し、トップのピックアップ・新着記事・記事一覧に表示します。
 
 - note の記事は外部リンク（`note ↗`）として表示し、サイト内にコピーはしません
 - RSS の取得は失敗時に最大 3 回まで再試行します。それでも取れなかった場合は次のとおりです
