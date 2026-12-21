@@ -2,8 +2,9 @@ import type { ImageMetadata } from 'astro';
 import brawlIcon from '../assets/images/products/brawl-lab.png';
 import landlordIcon from '../assets/images/products/wit-landlord.png';
 import kaigoIcon from '../assets/images/products/yorisoi-note.png';
+import villageLogIcon from '../assets/images/products/village-log.png';
 
-export type ProductId = 'brawl-lab' | 'wit-landlord' | 'yorisoi-note';
+export type ProductId = 'brawl-lab' | 'wit-landlord' | 'yorisoi-note' | 'village-log';
 
 export interface Product {
   id: ProductId;
@@ -141,6 +142,43 @@ export const PRODUCTS: Product[] = [
     applicationCategory: 'HealthApplication',
     seoDescription:
       '寄り添いノートは、バリデーション・メソッドにもとづく認知症ケアの声かけを、相談内容を外部に送らない端末内AIで支援するデモ版ツールです（医療行為・診断には該当しません）。',
+  },
+  {
+    id: 'village-log',
+    name: 'Village Log',
+    alternateName: 'VILLAGE LOG',
+    shortLabel: '人狼ゲーム',
+    status: 'デモ版',
+    localOnly: true,
+    icon: villageLogIcon,
+    tagline: 'ひとりでも、対面でも。人狼の推理を手伝う。',
+    summary:
+      'CPUと人狼ゲームを遊べる「一人で遊ぶ」（練習・対戦）と、実際の人狼で発言の記録と推理を手伝う「リアルで使う」のブラウザアプリ（開発中）。',
+    url: 'https://village-log.withub.jp/',
+    features: ['CPUと遊ぶソロプレイ', '練習モードで推理とアドバイス', '5〜12人村・役職を選べる', '記録は端末内だけに保存'],
+    detailOverview:
+      '自分以外のプレイヤーをCPUが担当して人狼ゲームを遊べる「一人で遊ぶ」と、実際の人狼ゲームで発言の記録と推理を手伝う「リアルで使う」の2つの使い方を用意したブラウザアプリです。対局の記録は端末の中だけに保存し、外へ送りません。現在は開発中のデモ版として、順次機能を公開しています。',
+    flow: [
+      { title: '村を作る', text: '5〜12人村の構成か手動で人数と役職を決め、自分の役職をおまかせか練習したい役職から選びます。' },
+      { title: '進め方を選ぶ', text: '難易度（初級・中級・上級）と1日の議論の長さを決め、対戦か、推理とアドバイスを見ながらの練習かを選びます。' },
+      { title: '対局を振り返る', text: '終えた対局は「過去の対局」から見直し、次の推理に生かします。' },
+    ],
+    techNotes: [
+      '対局の記録は端末内だけに保存し、外部へ送信しない設計（保存期間は30〜365日から選択）',
+      'アドバイスは慣れに合わせて、初心者向け（聞き方・整理の仕方）と中級者向け（主張の組み立て）の2段階',
+      '大会やツールの使用を禁止している卓では使わないよう、起動画面と設定で案内',
+    ],
+    dataNotes: [
+      { label: '保存場所', value: 'お使いの端末（ブラウザ）内のみ' },
+      { label: '対応人数', value: '5〜12人村（手動設定も可）' },
+      { label: '提供形態', value: 'デモ版（開発中）' },
+      { label: '利用料金', value: '無料・登録不要' },
+    ],
+    disclaimer:
+      '本ツールは開発中のデモ版です。推理やアドバイスは参考情報であり、正しさや勝敗を保証するものではありません。大会や、ツールの使用を禁止している卓では使わないでください。',
+    applicationCategory: 'GameApplication',
+    seoDescription:
+      'Village Log は、CPUと人狼ゲームを一人で遊べるソロプレイと、対面の人狼で発言の記録と推理を手伝うリアル支援をひとつにした無料のブラウザアプリです。記録は端末内だけに保存します（開発中のデモ版）。',
   },
 ];
 
