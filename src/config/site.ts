@@ -71,7 +71,7 @@ export const SITE = {
 
   /** アクセス解析（任意）：GA4 の測定ID（例: 'G-XXXXXXXXXX'）。空なら読み込みません。
    *  Cloudflare Web Analytics を使う場合はダッシュボードで有効化するだけでコード変更は不要です。 */
-  gaMeasurementId: '',
+  gaMeasurementId: 'G-X2X6FT9XDT',
 
   /** 人気記事ランキング（サイドバー 01〜05）の並び順。記事ファイル名（拡張子なし）で指定。
    *  足りない分は新着順で補完されます。 */
