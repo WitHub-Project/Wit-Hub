@@ -25,7 +25,7 @@ export const SITE = {
   /** 運営者情報（/about/ と JSON-LD で使用） */
   operator: {
     /** 運営者名（ハンドルネーム可） */
-    name: 'みのまこ',
+    name: 'ふなめ',
     /** 記事の既定著者表記 */
     editorialName: 'Wit-Hub 編集部',
   },
