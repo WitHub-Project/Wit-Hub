@@ -171,7 +171,7 @@ export const PRODUCTS: Product[] = [
     dataNotes: [
       { label: '保存場所', value: 'お使いの端末（ブラウザ）内のみ' },
       { label: '対応人数', value: '5〜12人村（手動設定も可）' },
-      { label: '外部送信', value: 'なし' },
+      { label: '外部送信', value: 'アクセス解析とお問い合わせのみ' },
       { label: '利用料金', value: '無料・登録不要' },
     ],
     disclaimer:
