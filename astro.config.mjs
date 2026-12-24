@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import { SITE } from './src/config/site.ts';
+import { PRODUCT_UPDATED, productUpdatedAt } from './src/data/product-dates.ts';
 import { rehypeExternalLinks, rehypeInArticleAd } from './src/lib/rehype-plugins.mjs';
 
 /**
@@ -28,7 +29,15 @@ function articleLastmods() {
   return map;
 }
 const lastmods = articleLastmods();
-const latestArticle = [...lastmods.values()].sort((a, b) => b.getTime() - a.getTime())[0];
+/** @param {Date[]} dates */
+const latest = (dates) => [...dates].sort((a, b) => b.getTime() - a.getTime())[0];
+const latestArticle = latest([...lastmods.values()]);
+// プロダクトのページは src/data/product-dates.ts の更新日を使います
+/** @type {Map<string, Date>} */
+const productLastmods = new Map(
+  /** @type {import('./src/data/product-dates.ts').ProductId[]} */ (Object.keys(PRODUCT_UPDATED)).map((id) => [id, productUpdatedAt(id)]),
+);
+const latestProduct = latest([...productLastmods.values()]);
 
 // 本番URLは src/config/site.ts の SITE.url で一元管理しています。
 export default defineConfig({
@@ -47,11 +56,13 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !/\/404\/?$/.test(page),
-      // 記事ページは記事の更新日、トップと記事一覧は最新記事の日付を lastmod にします
+      // 記事とプロダクトのページはそれぞれの更新日、一覧とトップは載せているものの最新の日付を lastmod にします
       serialize(item) {
         const { pathname } = new URL(item.url);
-        const slug = pathname.match(/^\/articles\/([^/]+)\/$/)?.[1];
-        const date = slug ? lastmods.get(slug) : pathname === '/' || pathname === '/articles/' ? latestArticle : undefined;
+        const [, section, id] = pathname.match(/^\/(articles|products)\/([^/]+)\/$/) ?? [];
+        const date = id
+          ? (section === 'articles' ? lastmods : productLastmods).get(id)
+          : { '/': latest([latestArticle, latestProduct].filter(Boolean)), '/articles/': latestArticle, '/products/': latestProduct }[pathname];
         if (date) item.lastmod = date.toISOString();
         return item;
       },

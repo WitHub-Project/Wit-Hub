@@ -7,6 +7,7 @@ import Sidebar from '../../components/Sidebar.astro';
 import Icon from '../../components/Icon.astro';
 import Thumb from '../../components/Thumb.astro';
 import { PRODUCTS, type Product } from '../../data/products';
+import { productUpdatedAt } from '../../data/product-dates';
 import { getArticles, articleUrl } from '../../lib/articles';
 import { formatDate, isoDate } from '../../lib/format';
 import { SITE, absoluteUrl } from '../../config/site';
@@ -19,6 +20,8 @@ interface Props {
 const { product: p } = Astro.props;
 const related = (await getArticles()).filter((a) => a.data.relatedProduct === p.id);
 const others = PRODUCTS.filter((x) => x.id !== p.id);
+const pageUrl = absoluteUrl(`/products/${p.id}/`);
+const updated = productUpdatedAt(p.id);
 
 const crumbs = [
   { name: 'トップ', path: '/' },
@@ -28,8 +31,19 @@ const crumbs = [
 
 const jsonLd = [
   {
+    '@type': 'WebPage',
+    '@id': pageUrl,
+    url: pageUrl,
+    name: p.seoTitle,
+    description: p.seoDescription,
+    dateModified: isoDate(updated),
+    inLanguage: 'ja-JP',
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    mainEntity: { '@id': `${pageUrl}#app` },
+  },
+  {
     '@type': 'SoftwareApplication',
-    '@id': `${absoluteUrl(`/products/${p.id}/`)}#app`,
+    '@id': `${pageUrl}#app`,
     name: p.name,
     alternateName: p.alternateName,
     description: p.seoDescription,
@@ -42,13 +56,13 @@ const jsonLd = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
     featureList: p.features.join('、'),
     publisher: { '@id': `${SITE.url}/#organization` },
-    mainEntityOfPage: absoluteUrl(`/products/${p.id}/`),
+    mainEntityOfPage: { '@id': pageUrl },
   },
 ];
 ---
 
 <BaseLayout
-  title={`${p.name}｜${p.tagline}`}
+  title={p.seoTitle}
   description={p.seoDescription}
   breadcrumbs={crumbs}
   jsonLd={jsonLd}
@@ -74,7 +88,10 @@ const jsonLd = [
           </header>
 
           <p class="text-sm font-bold text-teal mb-3">{p.tagline}</p>
-          <p class="text-[15px] text-body leading-[1.95] mb-6">{p.detailOverview}</p>
+          <p class="text-[15px] text-body leading-[1.95] mb-3">{p.detailOverview}</p>
+          <p class="text-xs text-subtle mb-6">
+            更新：<time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+          </p>
 
           <div class="flex flex-wrap gap-3 mb-10">
             <a
@@ -88,6 +105,21 @@ const jsonLd = [
               <span class="sr-only">（外部サイト）</span>
             </a>
             <a href="/products/" class="px-4 py-2.5 border border-[#cfd4dc] text-[#333] text-sm font-bold hover:border-teal">一覧に戻る</a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+            <section class="bg-paper border border-line p-4 sm:p-5" aria-labelledby="for-whom-heading">
+              <h2 id="for-whom-heading" class="text-base font-bold text-ink mb-3">向いている人</h2>
+              <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-teal">
+                {p.forWhom.map((t) => <li>{t}</li>)}
+              </ul>
+            </section>
+            <section class="bg-paper border border-line p-4 sm:p-5" aria-labelledby="limits-heading">
+              <h2 id="limits-heading" class="text-base font-bold text-ink mb-3">できないこと・知っておきたいこと</h2>
+              <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-orange">
+                {p.limits.map((t) => <li>{t}</li>)}
+              </ul>
+            </section>
           </div>
 
           <section class="mb-10" aria-labelledby="features-heading">
