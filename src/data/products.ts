@@ -3,8 +3,9 @@ import brawlIcon from '../assets/images/products/brawl-lab.png';
 import landlordIcon from '../assets/images/products/wit-landlord.png';
 import kaigoIcon from '../assets/images/products/yorisoi-note.png';
 import villageLogIcon from '../assets/images/products/village-log.png';
+import drivingSimulatorIcon from '../assets/images/products/driving-simulator.png';
 
-export type ProductId = 'brawl-lab' | 'wit-landlord' | 'yorisoi-note' | 'village-log';
+export type ProductId = 'brawl-lab' | 'wit-landlord' | 'yorisoi-note' | 'village-log' | 'driving-simulator';
 
 export interface Product {
   id: ProductId;
@@ -181,6 +182,40 @@ export const PRODUCTS: Product[] = [
     applicationCategory: 'GameApplication',
     seoDescription:
       'Village Log は、CPUと人狼ゲームを一人で遊べるソロプレイと、対面の人狼で発言の記録と推理を手伝うリアル支援をひとつにした無料のブラウザアプリです。音声入力は端末内のローカルAIで文字にし、記録は端末内だけに保存します。',
+  },
+  {
+    id: 'driving-simulator',
+    name: '運転練習シミュレーター',
+    alternateName: 'Driving Simulator',
+    shortLabel: '運転練習',
+    status: '公開中',
+    localOnly: true,
+    icon: drivingSimulatorIcon,
+    tagline: '発進の手順からバック駐車まで。画面の中で運転を練習する。',
+    summary: 'オートマ車の運転操作をブラウザで練習できる3Dシミュレーター。教習所・駐車場・市街地・郊外と高速道路の4つの場所で、シートベルトや始動からの発進手順、ミラーでの確認、バック駐車などを練習できます。',
+    url: 'https://funame11.github.io/Driving-Simulator/',
+    features: ['教習所から高速道路まで22の練習', 'バック駐車の助言とふりかえり', '後方が映るミラーとバックモニター', '8種類の車、昼夜や雨も選べる', 'キーボードとタッチ操作に対応'],
+    detailOverview: '運転練習シミュレーターは、車の運転操作を実際の車に近い手順と動きで練習するためのブラウザアプリです。発進までの手順を1つずつ理由つきで案内し、バック駐車ではハンドルを回す向きや枠とのすき間を表示します。S字・クランク・坂道発進・縦列駐車・高速道路の合流など、場所ごとに合わせて22の練習を用意しています。対応しているのはオートマ車（AT）だけです。',
+    flow: [
+      { title: '練習を選ぶ', text: '4つの場所と22の練習から選び、車・時間帯・天気・ほかの車の有無を決めます。' },
+      { title: '運転する', text: 'パソコンはキーボード、スマホやタブレットは画面上のハンドルとペダルで操作し、発進までは手順の案内に沿って進めます。' },
+      { title: 'ふりかえる', text: '駐車の練習では、枠に止めてシフトをPに入れると、真上から見た図でよかった点と次の課題を確認できます。' },
+    ],
+    techNotes: [
+      '3D表示に three.js を使い、車の動き・街並み・音はプログラムで作成',
+      '空・路面・壁などの表面に、Poly Haven と ambientCG の CC0 素材を加工して使用',
+      'GitHub Pages で公開',
+    ],
+    dataNotes: [
+      { label: '保存場所', value: '設定と駐車の練習結果を、使っている端末のブラウザ内だけに保存' },
+      { label: '対応環境', value: 'パソコン・スマホ・タブレット（3D表示に対応したブラウザが必要）' },
+      { label: '対応する車', value: 'オートマ車（AT）のみ・8種類' },
+      { label: '外部送信', value: 'アクセス解析や、設定・運転の記録の送信はなし' },
+      { label: '利用料金', value: '無料・登録不要' },
+    ],
+    disclaimer: '本ツールは運転操作の練習を補助するもので、実際の運転や教習の代わりにはなりません。車の寸法や動きは一般的な値に近づけたもので、特定の車種の再現ではなく、歩行者や自転車も登場しません。実際の運転では、交通ルールと現地の標識、教習所などの指導に従ってください。',
+    applicationCategory: 'EducationalApplication',
+    seoDescription: '運転練習シミュレーターは、発進の手順やミラーでの確認、バック駐車、高速道路の合流などをブラウザで練習できる無料の3Dシミュレーターです。オートマ車専用で、パソコンのキーボードとスマホのタッチ操作に対応。登録は不要です。',
   },
 ];
 

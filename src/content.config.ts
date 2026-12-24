@@ -27,7 +27,7 @@ const articles = defineCollection({
       image: image(),
       imageAlt: z.string(),
       /** 関連プロダクト（記事末尾に導線を表示） */
-      relatedProduct: z.enum(['brawl-lab', 'wit-landlord', 'yorisoi-note', 'village-log']).optional(),
+      relatedProduct: z.enum(['brawl-lab', 'wit-landlord', 'yorisoi-note', 'village-log', 'driving-simulator']).optional(),
       /** トップのピックアップ記事に掲載する */
       pickup: z.boolean().default(false),
       /** true にするとビルド対象外（下書き） */
