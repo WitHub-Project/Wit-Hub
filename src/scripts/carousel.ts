@@ -5,11 +5,88 @@
  * - scroll-snap-type: x mandatory ＋ scroll-snap-stop: always で1枚ずつ吸着
  * - ピル型ドット（現在地が28pxへ伸長）＋件数カウンター（1 / N）
  * - PCではマウスドラッグにも対応（ドラッグ後のクリックは無効化）
+ * - data-autoplay を付けると自動で送ります。マウスを乗せている・指で触れている・キーボードで操作している間は止まり、離してしばらくすると再開します
+ *   画面にあまり見えていないとき・メニューを開いているとき・動きを減らす設定のときも送りません。止めるボタンも出します
+ * - 送った直後に carousel:enter（detail.index = 新しく見えてくる項目）を発火します
  * - クローンは aria-hidden ＋ tabindex=-1 で支援技術・キーボードからは除外（HTML本体は1セットのみ＝クローラー向けに重複なし）
  */
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const behavior = (): ScrollBehavior => (reduceMotion() ? 'auto' : 'smooth');
+
+/** 自動送り。go は「1枚送る」処理 */
+function setupAutoplay(track: HTMLElement, controls: HTMLElement, live: HTMLElement, go: (dir: 1 | -1) => void) {
+  const section = track.closest('section') ?? track;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /** 1枚ずつ見せるスマホは、読む時間を長めに取る */
+  const interval = () => (window.innerWidth < 640 ? 6500 : 5000);
+  let playing = true;
+  let mouse = false;
+  let touching = false;
+  let auto = false;
+  let nextAt = 0;
+  const rest = (ms: number) => (nextAt = Math.max(nextAt, performance.now() + ms));
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'carousel-toggle';
+  toggle.innerHTML =
+    '<svg class="icon-pause" aria-hidden="true" width="18" height="18" viewBox="0 0 22 22" fill="currentColor"><path d="M5 4h4v14H5zM13 4h4v14h-4z"></path></svg><svg class="icon-play" aria-hidden="true" width="18" height="18" viewBox="0 0 22 22" fill="currentColor"><path d="M6 3.5v15l12-7.5z"></path></svg>';
+  controls.append(toggle);
+  const sync = () => {
+    toggle.dataset.playing = String(playing);
+    toggle.setAttribute('aria-label', playing ? 'カードの自動送りを止める' : 'カードの自動送りを始める');
+    // 自動で送っている間は、件数を読み上げ続けない
+    live.setAttribute('aria-live', playing && !reduce.matches ? 'off' : 'polite');
+  };
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    sync();
+  });
+  reduce.addEventListener('change', sync);
+  sync();
+
+  // ページのスクロールで、止まっているマウスの下にカードが来ただけのときは「触っている」と見なさない
+  track.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) mouse = true;
+  });
+  track.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    mouse = false;
+    rest(2500);
+  });
+  section.addEventListener('pointerdown', () => (touching = true));
+  const release = () => {
+    if (!touching) return;
+    touching = false;
+    rest(8000);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  section.addEventListener('keydown', () => rest(8000));
+  window.addEventListener('scroll', () => rest(1500), { passive: true });
+  // 指やトラックパッドで横に動かしたとき（自動送りによるスクロールは除く）
+  track.addEventListener('scroll', () => !auto && rest(8000), { passive: true });
+
+  window.setInterval(() => {
+    const now = performance.now();
+    const r = track.getBoundingClientRect();
+    const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 64);
+    if (!playing || reduce.matches || document.hidden || document.documentElement.hasAttribute('data-menu-open') || seen < r.height * 0.6) {
+      nextAt = now + interval() - 1500;
+      return;
+    }
+    if (mouse || touching || section.querySelector(':focus-visible')) {
+      rest(2500);
+      return;
+    }
+    if (now < nextAt) return;
+    auto = true;
+    window.setTimeout(() => (auto = false), 1400);
+    go(1);
+    nextAt = now + interval();
+  }, 200);
+}
 
 function setupCarousel(track: HTMLElement) {
   if (track.dataset.carouselReady) return;
@@ -95,11 +172,15 @@ function setupCarousel(track: HTMLElement) {
       return btn;
     });
     const count$ = document.createElement('div');
-    count$.className = 'text-xs font-mono tabular-nums text-subtle tracking-tight shrink-0';
+    count$.className = 'text-[13px] tabular-nums text-slate shrink-0';
     count$.setAttribute('aria-live', 'polite');
-    count$.innerHTML = `<span data-current class="font-bold text-[13px]" style="color:${accent}">1</span><span class="mx-0.5 text-[#c2beb5]">/</span><span>${count}</span>`;
+    count$.innerHTML = `<span data-current class="font-bold" style="color:${accent}">1</span><span class="mx-0.5">/</span><span>${count}</span>`;
     counter = count$.querySelector('[data-current]');
-    indicator.replaceChildren(dotWrap, count$);
+    const side = document.createElement('div');
+    side.className = 'flex items-center gap-1';
+    side.append(count$);
+    indicator.replaceChildren(dotWrap, side);
+    if (track.hasAttribute('data-autoplay')) setupAutoplay(track, side, count$, (dir) => go(dir));
   }
 
   let lastIdx = -1;
@@ -143,6 +224,9 @@ function setupCarousel(track: HTMLElement) {
     rebase();
     const s = step();
     const target = (Math.round(track.scrollLeft / s) + dir) * s;
+    const visible = Math.max(1, Math.round(track.clientWidth / s));
+    const index = (currentIndex() + (dir > 0 ? visible : -1) + count) % count;
+    track.dispatchEvent(new CustomEvent('carousel:enter', { detail: { index } }));
     track.scrollTo({ left: target, behavior: behavior() });
   };
   document.querySelectorAll<HTMLElement>(`[data-carousel-prev="${track.id}"]`).forEach((b) => b.addEventListener('click', () => go(-1)));

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import FeedList from '../../components/FeedList.astro';
 import Icon from '../../components/Icon.astro';
@@ -41,40 +41,33 @@ const jsonLd = [
   breadcrumbs={crumbs}
   jsonLd={jsonLd}
 >
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
-    <Breadcrumbs items={crumbs} />
+  <PageHeader crumbs={crumbs} title="記事一覧">
+    プロダクトの設計思想・データ集計・ローカルAI検証などのWit-Hub独自記事と、noteで連載中のAI・技術トレンド記事をまとめています。
+    <span class="note-tag align-[1px]">note <Icon name="arrow-up-right" class="w-3 h-3" /></span>
+    の付いた記事は外部サイト（note）で開きます。
+  </PageHeader>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-8 min-w-0">
-        <div class="border-b-2 border-teal pb-4 mb-6">
-          <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-2">記事一覧</h1>
-          <p class="text-[13px] sm:text-sm text-muted leading-relaxed">
-            プロダクトの設計思想・データ集計・ローカルAI検証などのWit-Hub独自記事と、noteで連載中のAI・技術トレンド記事をまとめています。
-            <span class="inline-flex items-center gap-0.5 font-bold text-ink">note <Icon name="arrow-up-right" class="w-3 h-3 text-teal" /></span>
-            の付いた記事は外部サイト（note）で開きます。
-          </p>
-        </div>
-
+  <div class="wrap py-9 sm:py-14">
+    <div class="with-aside">
+      <div class="min-w-0">
         <FeedList items={feed} titleTag="h2" />
 
-        <div class="mt-8 bg-paper border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p class="text-[13px] text-muted leading-relaxed">
+        <div class="mt-10 bg-mist p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p class="text-[15px] leading-[1.85]">
             最新AIモデルや技術トレンドの速報レビューは、noteで継続的に公開しています。
           </p>
           <a
             href={SITE.note.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-teal text-white text-xs font-bold hover:bg-teal-deep transition-colors"
+            class="nudge btn btn-teal shrink-0"
           >
-            noteを開く <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-orange-soft" />
+            noteを開く <Icon name="arrow-up-right" class="w-4 h-4" />
           </a>
         </div>
       </div>
 
-      <div class="lg:col-span-4">
-        <Sidebar />
-      </div>
+      <div class="min-w-0"><Sidebar /></div>
     </div>
   </div>
 </BaseLayout>

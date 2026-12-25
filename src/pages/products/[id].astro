@@ -5,10 +5,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Icon from '../../components/Icon.astro';
-import Thumb from '../../components/Thumb.astro';
+import Shapes from '../../components/Shapes.astro';
+import ArticleRows from '../../components/ArticleRows.astro';
 import { PRODUCTS, type Product } from '../../data/products';
+import { getScene } from '../../data/scenes';
 import { productUpdatedAt } from '../../data/product-dates';
-import { getArticles, articleUrl } from '../../lib/articles';
+import { getArticles } from '../../lib/articles';
 import { formatDate, isoDate } from '../../lib/format';
 import { SITE, absoluteUrl } from '../../config/site';
 
@@ -18,6 +20,7 @@ interface Props {
   product: Product;
 }
 const { product: p } = Astro.props;
+const scene = getScene(p.id)!;
 const related = (await getArticles()).filter((a) => a.data.relatedProduct === p.id);
 const others = PRODUCTS.filter((x) => x.id !== p.id);
 const pageUrl = absoluteUrl(`/products/${p.id}/`);
@@ -67,68 +70,71 @@ const jsonLd = [
   breadcrumbs={crumbs}
   jsonLd={jsonLd}
 >
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
-    <Breadcrumbs items={crumbs} />
+  <!-- プロダクトの色と絵（トップ・一覧のカードと同じ） -->
+  <div style={`background:${scene.bg};color:${scene.fg}`}>
+    <div class="wrap relative pt-5 sm:pt-7 lg:min-h-[400px]">
+      <Breadcrumbs items={crumbs} />
+      <header class="relative z-[1] mt-7 sm:mt-10 lg:pb-14 lg:w-[58%]">
+        <div class="flex items-center gap-4 sm:gap-5">
+          <Image src={p.icon} alt={`${p.name}のアイコン`} width={168} height={168} class="product-icon !border-0 w-[68px] h-[68px] sm:w-[84px] sm:h-[84px] rounded-[15px] sm:rounded-[18px]" loading="eager" />
+          <div class="min-w-0">
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
+              <b>{p.shortLabel}</b>
+              <span>{p.status}</span>
+              {p.localOnly && <span class="px-2 border border-current text-[13px] font-bold">端末内完結</span>}
+            </p>
+            <h1 class="page-title mt-1 max-sm:!text-[clamp(20px,6.2vw,28px)]">{p.name}</h1>
+          </div>
+        </div>
+        <p class="mt-5 text-[17px] sm:text-[19px] font-bold leading-[1.7]">{p.tagline}</p>
+        <div class="mt-6 flex flex-wrap gap-2.5">
+          <a href={p.url} target="_blank" rel="noopener noreferrer" class="nudge btn w-full sm:w-auto" style={`background:${scene.fg};color:${scene.bg === '#f07a2a' ? '#fff' : scene.bg};border-color:${scene.fg}`}>
+            <span>{p.name}を開く</span>
+            <Icon name="arrow-up-right" class="w-4 h-4" />
+            <span class="sr-only">（外部サイト）</span>
+          </a>
+          <a href="/products/" class="btn w-full sm:w-auto border-current">一覧に戻る</a>
+        </div>
+      </header>
+      <div class="relative mt-7 mx-auto w-[min(100%,300px)] aspect-[700/640] overflow-hidden lg:absolute lg:mt-0 lg:right-7 lg:bottom-0 lg:w-[400px]">
+        <Shapes scene={scene} />
+      </div>
+    </div>
+  </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-8 min-w-0">
-        <article class="border border-line bg-white p-6 sm:p-8">
-          <header class="flex items-center gap-4 pb-5 mb-5 border-b border-line">
-            <div class="w-16 h-16 border border-line bg-white p-1.5 shrink-0 flex items-center justify-center">
-              <Image src={p.icon} alt={`${p.name}のアイコン`} width={96} height={96} class="w-full h-full object-contain" loading="eager" />
-            </div>
-            <div>
-              <div class="flex items-center gap-2 text-xs mb-1">
-                <span class="font-bold text-teal">{p.shortLabel}</span>
-                <span class="text-subtle">· {p.status}</span>
-                {p.localOnly && <span class="px-1.5 py-0.5 bg-teal/10 text-teal text-[10px] font-bold">端末内完結</span>}
-              </div>
-              <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink leading-snug">{p.name}</h1>
-            </div>
-          </header>
-
-          <p class="text-sm font-bold text-teal mb-3">{p.tagline}</p>
-          <p class="text-[15px] text-body leading-[1.95] mb-3">{p.detailOverview}</p>
-          <p class="text-xs text-subtle mb-6">
-            更新：<time datetime={isoDate(updated)}>{formatDate(updated)}</time>
-          </p>
-
-          <div class="flex flex-wrap gap-3 mb-10">
-            <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-teal text-white text-sm font-bold hover:bg-teal-deep transition-colors"
-            >
-              <span>{p.name}を開く</span>
-              <Icon name="arrow-up-right" class="w-4 h-4 text-orange-soft" />
-              <span class="sr-only">（外部サイト）</span>
-            </a>
-            <a href="/products/" class="px-4 py-2.5 border border-[#cfd4dc] text-[#333] text-sm font-bold hover:border-teal">一覧に戻る</a>
+  <div class="wrap py-10 sm:py-16">
+    <div class="with-aside">
+      <div class="min-w-0">
+        <article class="space-y-12 sm:space-y-14">
+          <div>
+            <p class="text-[16px] sm:text-[17px] leading-[2] break-normal">{p.detailOverview}</p>
+            <p class="mt-3 text-[13px] text-slate">
+              更新：<time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-            <section class="bg-paper border border-line p-4 sm:p-5" aria-labelledby="for-whom-heading">
-              <h2 id="for-whom-heading" class="text-base font-bold text-ink mb-3">向いている人</h2>
-              <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-teal">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <section class="bg-mist p-5 sm:p-7" aria-labelledby="for-whom-heading">
+              <h2 id="for-whom-heading" class="mb-3 text-[18px] font-black leading-[1.5] tracking-[-0.03em]">向いている人</h2>
+              <ul class="space-y-2 text-[15px] leading-[1.8] list-disc pl-5 marker:text-teal">
                 {p.forWhom.map((t) => <li>{t}</li>)}
               </ul>
             </section>
-            <section class="bg-paper border border-line p-4 sm:p-5" aria-labelledby="limits-heading">
-              <h2 id="limits-heading" class="text-base font-bold text-ink mb-3">できないこと・知っておきたいこと</h2>
-              <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-orange">
+            <section class="bg-mist p-5 sm:p-7" aria-labelledby="limits-heading">
+              <h2 id="limits-heading" class="mb-3 text-[18px] font-black leading-[1.5] tracking-[-0.03em]">できないこと・知っておきたいこと</h2>
+              <ul class="space-y-2 text-[15px] leading-[1.8] list-disc pl-5 marker:text-orange">
                 {p.limits.map((t) => <li>{t}</li>)}
               </ul>
             </section>
           </div>
 
-          <section class="mb-10" aria-labelledby="features-heading">
-            <h2 id="features-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">主な機能・特徴</h2>
-            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-body">
+          <section aria-labelledby="features-heading">
+            <h2 id="features-heading" class="section-title">主な機能・特徴</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px]">
               {
                 p.features.map((f) => (
                   <li class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 bg-orange shrink-0" aria-hidden="true" />
+                    <span class="w-[7px] h-[7px] bg-orange shrink-0" aria-hidden="true" />
                     {f}
                   </li>
                 ))
@@ -136,38 +142,38 @@ const jsonLd = [
             </ul>
           </section>
 
-          <section class="mb-10" aria-labelledby="flow-heading">
-            <h2 id="flow-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">使い方の流れ</h2>
+          <section aria-labelledby="flow-heading">
+            <h2 id="flow-heading" class="section-title">使い方の流れ</h2>
             <ol class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {
                 p.flow.map((s, i) => (
-                  <li class="bg-paper border border-line p-4">
-                    <div class="font-serif-jp font-bold text-orange text-sm mb-1 tabular-nums">STEP {String(i + 1).padStart(2, '0')}</div>
-                    <div class="font-bold text-ink text-sm mb-1.5">{s.title}</div>
-                    <p class="text-[12.5px] text-muted leading-relaxed">{s.text}</p>
+                  <li class="bg-mist p-5">
+                    <div class="num text-teal" aria-hidden="true">{i + 1}</div>
+                    <div class="mt-2 mb-1 text-[16px] font-bold leading-[1.6]">{s.title}</div>
+                    <p class="text-[14px] leading-[1.8] text-slate">{s.text}</p>
                   </li>
                 ))
               }
             </ol>
           </section>
 
-          <section class="mb-10" aria-labelledby="tech-heading">
-            <h2 id="tech-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">設計・技術面のポイント</h2>
-            <ul class="space-y-2 text-sm text-body list-disc pl-5 leading-relaxed marker:text-teal">
+          <section aria-labelledby="tech-heading">
+            <h2 id="tech-heading" class="section-title">設計・技術面のポイント</h2>
+            <ul class="space-y-2 text-[15px] leading-[1.8] list-disc pl-5 marker:text-teal">
               {p.techNotes.map((n) => <li>{n}</li>)}
             </ul>
           </section>
 
-          <section class="mb-10" aria-labelledby="data-heading">
-            <h2 id="data-heading" class="text-base font-bold text-ink border-l-4 border-teal pl-3 mb-4">
+          <section aria-labelledby="data-heading">
+            <h2 id="data-heading" class="section-title">
               {p.id === 'brawl-lab' ? '集計の概要' : '計算・処理の概要'}
             </h2>
-            <dl class="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-line text-sm">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-line text-[14px]">
               {
                 p.dataNotes.map((d) => (
                   <div class="flex border-b border-r border-line">
-                    <dt class="w-32 shrink-0 bg-paper px-3 py-2.5 font-bold text-ink text-[13px]">{d.label}</dt>
-                    <dd class="px-3 py-2.5 text-body text-[13px]">{d.value}</dd>
+                    <dt class="w-[8.5rem] shrink-0 bg-mist px-3.5 py-3 font-bold">{d.label}</dt>
+                    <dd class="min-w-0 px-3.5 py-3 [overflow-wrap:anywhere]">{d.value}</dd>
                   </div>
                 ))
               }
@@ -175,13 +181,13 @@ const jsonLd = [
           </section>
 
           <section aria-labelledby="disclaimer-heading">
-            <div class="bg-[#fffbeb] border border-[#f59e0b]/40 p-4 sm:p-5 text-[13px] text-[#78350f] leading-relaxed">
-              <h2 id="disclaimer-heading" class="font-bold mb-1.5 flex items-center gap-1.5">
-                <Icon name="shield" class="w-4 h-4" /> ご利用にあたっての免責事項
+            <div class="bg-peach p-5 sm:p-7 text-[14px] leading-[1.9] break-normal">
+              <h2 id="disclaimer-heading" class="mb-2 flex items-center gap-2 text-[18px] font-black tracking-[-0.03em]">
+                <Icon name="shield" class="w-5 h-5" /> ご利用にあたっての免責事項
               </h2>
               <p>{p.disclaimer}</p>
               <p class="mt-2">
-                サイト全体の免責事項は<a href="/disclaimer/" class="underline hover:text-orange">免責事項ページ</a>をご確認ください。
+                サイト全体の免責事項は<a href="/disclaimer/" class="underline underline-offset-4">免責事項ページ</a>をご確認ください。
               </p>
             </div>
           </section>
@@ -189,46 +195,27 @@ const jsonLd = [
 
         {
           related.length > 0 && (
-            <section class="mt-10" aria-labelledby="related-heading">
-              <h2 id="related-heading" class="font-serif-jp text-lg font-bold text-ink section-rule pb-2.5 mb-2">
+            <section class="mt-14 sm:mt-[72px]" aria-labelledby="related-heading">
+              <h2 id="related-heading" class="section-title">
                 {p.name}に関連する解説記事
               </h2>
-              <ul class="divide-y divide-line">
-                {related.map((a) => (
-                  <li>
-                    <a href={articleUrl(a)} class="py-4 flex gap-4 items-start group">
-                      <span class="w-28 sm:w-36 aspect-[1.91/1] shrink-0 overflow-hidden bg-paper block">
-                        <Thumb src={a.data.image} alt="" widths={[288]} sizes="144px" />
-                      </span>
-                      <span class="min-w-0">
-                        <span class="block text-xs text-subtle mb-1">
-                          <time datetime={isoDate(a.data.publishedAt)}>{formatDate(a.data.publishedAt)}</time> · {a.data.category}
-                        </span>
-                        <span class="block text-sm sm:text-base font-bold text-ink group-hover:text-teal leading-snug mb-1">{a.data.title}</span>
-                        <span class="block text-xs text-muted line-clamp-2">{a.data.description}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <ArticleRows articles={related} showDescription />
             </section>
           )
         }
 
-        <section class="mt-10" aria-labelledby="others-heading">
-          <h2 id="others-heading" class="font-serif-jp text-lg font-bold text-ink section-rule pb-2.5 mb-4">ほかのプロダクト</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <section class="mt-14 sm:mt-[72px]" aria-labelledby="others-heading">
+          <h2 id="others-heading" class="section-title">ほかのプロダクト</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 border-t border-line">
             {
               others.map((o) => (
                 <li>
-                  <a href={`/products/${o.id}/`} class="flex items-center gap-3.5 border border-line p-4 hover:border-teal transition-colors group">
-                    <span class="w-12 h-12 border border-line bg-white p-1.5 shrink-0 flex items-center justify-center">
-                      <Image src={o.icon} alt="" width={64} height={64} class="w-full h-full object-contain" />
-                    </span>
+                  <a href={`/products/${o.id}/`} class="flex items-center gap-3.5 border-b border-line py-3.5 group">
+                    <Image src={o.icon} alt="" width={120} height={120} class="product-icon w-[60px] h-[60px] rounded-[13px]" />
                     <span class="min-w-0">
-                      <span class="block text-[10px] font-bold text-orange">{o.shortLabel}</span>
-                      <span class="block text-sm font-bold text-ink group-hover:text-teal truncate">{o.name}</span>
-                      <span class="block text-[11px] text-muted truncate">{o.tagline}</span>
+                      <span class="block text-[13px] font-bold text-rust">{o.shortLabel}</span>
+                      <span class="block text-[16px] font-bold group-hover:text-teal truncate transition-colors">{o.name}</span>
+                      <span class="block text-[13px] text-slate truncate">{o.tagline}</span>
                     </span>
                   </a>
                 </li>
@@ -238,9 +225,7 @@ const jsonLd = [
         </section>
       </div>
 
-      <div class="lg:col-span-4">
-        <Sidebar />
-      </div>
+      <div class="min-w-0"><Sidebar /></div>
     </div>
   </div>
 </BaseLayout>

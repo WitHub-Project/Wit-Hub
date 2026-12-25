@@ -1,0 +1,15 @@
+---
+/** 描き下ろしの図形で1つの場面を描く（装飾なので支援技術からは隠す）。親要素に position: relative が必要です */
+import { shapeStyle, type Scene } from '../data/scenes';
+
+interface Props {
+  scene: Scene;
+  class?: string;
+  /** 大きさ0の図形も出力する（別の場面へ組み変えるときだけ必要） */
+  keepAll?: boolean;
+}
+const { scene, class: className, keepAll = false } = Astro.props;
+const shapes = keepAll ? scene.shapes : scene.shapes.filter((s) => s.width !== '0.00%');
+---
+
+<span class:list={['shapes', className]} aria-hidden="true">{shapes.map((s) => <span class="shape" style={shapeStyle(s)} />)}</span>

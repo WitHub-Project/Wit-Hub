@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { PRODUCTS } from '../data/products';
 import { SITE } from '../config/site';
 
@@ -37,12 +37,10 @@ const PRODUCT_NOTES: Record<string, string[]> = {
   breadcrumbs={crumbs}
   disableAds
 >
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
-    <Breadcrumbs items={crumbs} />
+  <PageHeader crumbs={crumbs} title="免責事項">制定日：{ENACTED}　／　最終更新日：{UPDATED}</PageHeader>
 
-    <article class="border border-line bg-white p-6 sm:p-10 max-w-4xl page-prose">
-      <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-ink mb-2">免責事項</h1>
-      <p class="!text-xs !text-subtle">制定日：{ENACTED}　／　最終更新日：{UPDATED}</p>
+  <div class="wrap py-10 sm:py-16">
+    <article class="max-w-[816px] page-prose">
 
       <h2 id="site">1. サイト全体について</h2>
       <ul>
@@ -93,7 +91,7 @@ const PRODUCT_NOTES: Record<string, string[]> = {
       <p>
         掲載内容の誤りや権利侵害等のご連絡は、<a href="/contact/">お問い合わせフォーム</a>よりお知らせください。確認のうえ、速やかに対応いたします。
       </p>
-      <p class="!text-sm !text-subtle !mt-8 text-right">{SITE.name}　運営者：{SITE.operator.name}</p>
+      <p class="!text-[14px] !text-slate !mt-10 text-right">{SITE.name}　運営者：{SITE.operator.name}</p>
     </article>
   </div>
 </BaseLayout>

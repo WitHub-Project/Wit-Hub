@@ -17,8 +17,10 @@ interface Props {
   showTabs?: boolean;
   /** 一覧ページでは記事タイトルを h2 にする */
   titleTag?: 'h2' | 'h3';
+  /** スクロールで画面に入ったときに、下からふわっと表示する */
+  reveal?: boolean;
 }
-const { items, heading, headingLink, showTabs = true, titleTag = 'h3' } = Astro.props;
+const { items, heading, headingLink, showTabs = true, titleTag = 'h3', reveal = false } = Astro.props;
 const TitleTag = titleTag;
 const counts = {
   all: items.length,
@@ -35,25 +37,25 @@ const TABS = [
 <div data-feed>
   {
     (heading || showTabs) && (
-      <div class="section-rule pb-2.5 mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div class:list={[reveal && 'reveal-item', "flex flex-wrap justify-between gap-3 pb-0 mb-3.5 items-center gap-y-1.5"]}>
         {heading && (
-          <div class="flex items-baseline gap-3">
-            <h2 class="font-serif-jp text-[20px] sm:text-[22px] font-bold text-ink">{heading}</h2>
+          <div class="flex items-center gap-5">
+            <h2 class="home-heading">{heading}</h2>
             {headingLink && (
-              <a href={headingLink.href} class="text-xs font-bold text-teal hover:text-orange transition-colors">
-                {headingLink.label} &rarr;
+              <a href={headingLink.href} class="home-more">
+                {headingLink.label}
               </a>
             )}
           </div>
         )}
         {showTabs && (
-          <div class="flex items-center gap-1.5 text-[11px]" role="group" aria-label="記事の種類で絞り込み">
+          <div class="flex items-center text-[14px] w-full sm:w-auto" role="group" aria-label="記事の種類で絞り込み">
             {TABS.map((tab) => (
               <button
                 type="button"
                 data-feed-tab={tab.key}
                 aria-pressed={tab.key === 'all' ? 'true' : 'false'}
-                class="feed-tab px-3 py-1 rounded-full border bg-white text-[#585c63] border-line hover:border-teal hover:text-teal transition-colors"
+                class="feed-tab py-1 border bg-white transition-colors px-1 sm:px-4 min-h-[46px] flex-1 sm:flex-none -ml-px font-bold border-ink hover:bg-mist whitespace-nowrap"
               >
                 {tab.label}
                 <span class="sr-only">（{counts[tab.key]}件）</span>
@@ -65,45 +67,45 @@ const TABS = [
     )
   }
 
-  <ul class="divide-y divide-line">
+  <ul class="divide-y divide-line border-t border-line">
     {
       items.map((item) => (
-        <li data-source={item.source}>
+        <li data-source={item.source} class:list={[reveal && 'reveal-item']}>
           <article class="py-5">
             <a
               href={item.url}
-              class="group grid grid-cols-12 gap-4 sm:gap-5 items-start"
+              class="group grid grid-cols-12 items-start gap-3.5 sm:gap-6"
               {...(item.source === 'note' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
               <div class="col-span-4 sm:col-span-3">
-                <div class="aspect-[1.91/1] w-full overflow-hidden bg-[#f0eee8] relative border border-[#ece9e2]">
+                <div class="aspect-[1.91/1] w-full overflow-hidden relative bg-mist">
                   <Thumb src={item.image} alt="" sizes="(min-width: 1024px) 190px, 30vw" widths={[240, 400]} />
                   {item.isNew && (
-                    <span class="absolute top-0 left-0 text-[10px] font-bold tracking-wider px-2 py-0.5 bg-orange text-white">NEW</span>
+                    <span class="absolute top-0 left-0 px-2 bg-amber text-[13px] font-bold">NEW</span>
                   )}
                 </div>
               </div>
               <div class="col-span-8 sm:col-span-9">
                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                   {item.source === 'note' ? (
-                    <span class="px-2 py-0.5 rounded bg-paper border border-[#ddd9d0] text-[10px] font-bold text-ink inline-flex items-center gap-0.5">
-                      note <Icon name="arrow-up-right" class="w-2.5 h-2.5 text-teal" />
+                    <span class="note-tag">
+                      note <Icon name="arrow-up-right" class="w-3 h-3" />
                       <span class="sr-only">（外部サイト・新しいタブで開きます）</span>
                     </span>
                   ) : (
                     <>
-                      <span class="px-2 py-0.5 rounded bg-teal/10 text-[10px] font-bold text-teal">{item.category}</span>
-                      <span class="text-[11px] font-bold text-orange">{item.kicker}</span>
+                      <span class="font-bold text-teal text-[13px]">{item.category}</span>
+                      <span class="font-bold text-[13px] hidden sm:inline text-rust">{item.kicker}</span>
                     </>
                   )}
-                  <time datetime={isoDate(item.date)} class="text-[11px] text-subtle tabular-nums ml-auto">
+                  <time datetime={isoDate(item.date)} class="tabular-nums text-[13px] text-slate sm:ml-auto">
                     {formatDate(item.date)}
                   </time>
                 </div>
-                <TitleTag class="font-serif-jp text-[15px] sm:text-[17px] font-bold text-ink leading-[1.45] group-hover:text-teal mb-1.5 transition-colors">
+                <TitleTag class="text-[15px] sm:text-[17px] font-bold text-ink group-hover:text-teal mb-1.5 transition-colors leading-[1.6]">
                   {item.title}
                 </TitleTag>
-                <p class="hidden sm:block text-xs text-muted leading-[1.7] line-clamp-2">{item.excerpt}</p>
+                <p class="hidden sm:line-clamp-2 text-[14px] text-slate leading-[1.75]">{item.excerpt}</p>
               </div>
             </a>
           </article>
@@ -111,10 +113,11 @@ const TABS = [
       ))
     }
   </ul>
-  <p data-feed-empty hidden class="py-10 text-center text-sm text-subtle">該当する記事はまだありません。</p>
+  <p data-feed-empty hidden class="py-10 text-center text-[15px] text-slate">該当する記事はまだありません。</p>
 </div>
 
 <script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-feed]').forEach((feed) => {
     const tabs = feed.querySelectorAll<HTMLButtonElement>('[data-feed-tab]');
     const rows = feed.querySelectorAll<HTMLElement>('[data-source]');
@@ -122,12 +125,26 @@ const TABS = [
     tabs.forEach((tab) =>
       tab.addEventListener('click', () => {
         const key = tab.dataset.feedTab;
+        const changed = tab.getAttribute('aria-pressed') !== 'true';
         tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
         let visible = 0;
         rows.forEach((row) => {
           const show = key === 'all' || row.dataset.source === key;
           row.hidden = !show;
-          if (show) visible++;
+          if (!show) return;
+          // 並びが入れ替わったことが分かるよう、上から順に軽く動かす（文字は最初から読める濃さ）
+          if (changed && !reduce.matches) {
+            row.classList.add('is-visible');
+            row.style.transition = 'none';
+            row.getAnimations().forEach((a) => a.cancel());
+            row.animate([{ opacity: 0.45, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], {
+              duration: 300,
+              delay: Math.min(visible, 6) * 35,
+              easing: 'cubic-bezier(.2,.8,.2,1)',
+              fill: 'backwards',
+            });
+          }
+          visible++;
         });
         if (empty) empty.hidden = visible > 0;
       }),

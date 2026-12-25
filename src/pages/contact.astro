@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../config/site';
 
@@ -16,7 +16,7 @@ if (!ready) {
   );
 }
 const inputClass =
-  'w-full px-3.5 py-2.5 text-sm border border-[#cfd4dc] bg-white focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/15 transition';
+  'w-full min-h-[50px] px-4 py-3 text-[16px] border border-[#8fa3ab] bg-white focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/25 transition';
 ---
 
 <BaseLayout
@@ -25,15 +25,13 @@ const inputClass =
   breadcrumbs={crumbs}
   disableAds
 >
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
-    <Breadcrumbs items={crumbs} />
+  <PageHeader crumbs={crumbs} title="お問い合わせ">
+    プロダクトの不具合報告・機能要望、記事内容に関するご連絡（誤りのご指摘など）、その他のお問い合わせは、以下のフォームよりお送りください。
+  </PageHeader>
 
-    <div class="border border-line bg-white p-6 sm:p-10 max-w-2xl">
-      <h1 class="font-serif-jp text-2xl font-bold text-ink border-b-2 border-teal pb-3 mb-5">お問い合わせ</h1>
-      <p class="text-sm text-muted leading-relaxed mb-3">
-        プロダクトの不具合報告・機能要望、記事内容に関するご連絡（誤りのご指摘など）、その他のお問い合わせは、以下のフォームよりお送りください。
-      </p>
-      <ul class="text-xs text-subtle leading-relaxed mb-6 list-disc pl-5 space-y-1">
+  <div class="wrap py-10 sm:py-14">
+    <div class="max-w-[720px]">
+      <ul class="mb-9 text-[14px] leading-[1.85] list-disc pl-5 space-y-1 marker:text-teal">
         <li>内容を確認のうえ、必要に応じてご入力のメールアドレスへご返信します。返信までお時間をいただく場合があります。</li>
         <li>投資判断・税務・医療・介護に関する個別のご相談にはお答えできません。</li>
         <li>
@@ -43,23 +41,23 @@ const inputClass =
 
       {
         !ready && (
-          <div class="mb-6 bg-paper border border-line p-4 text-[13px] text-body leading-relaxed" role="status">
+          <div class="mb-8 bg-peach p-5 text-[15px] leading-[1.8]" role="status">
             現在、お問い合わせフォームは準備中です。恐れ入りますが、しばらくしてから再度アクセスしてください。
           </div>
         )
       }
 
-      <form id="contactForm" action={ready ? endpoint : undefined} method="POST" class="space-y-5">
+      <form id="contactForm" action={ready ? endpoint : undefined} method="POST" class="space-y-6">
         <div>
-          <label for="contactName" class="block text-xs font-bold text-[#333] mb-1.5">お名前（ニックネーム可）<span class="text-orange ml-1">必須</span></label>
+          <label for="contactName" class="block mb-2 text-[15px] font-bold">お名前（ニックネーム可）<span class="ml-2 text-[13px] text-rust">必須</span></label>
           <input id="contactName" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="例：山田 太郎" class={inputClass} disabled={!ready} />
         </div>
         <div>
-          <label for="contactEmail" class="block text-xs font-bold text-[#333] mb-1.5">メールアドレス<span class="text-orange ml-1">必須</span></label>
+          <label for="contactEmail" class="block mb-2 text-[15px] font-bold">メールアドレス<span class="ml-2 text-[13px] text-rust">必須</span></label>
           <input id="contactEmail" name="email" type="email" required maxlength="200" autocomplete="email" placeholder="example@domain.com" class={inputClass} disabled={!ready} />
         </div>
         <div>
-          <label for="contactTopic" class="block text-xs font-bold text-[#333] mb-1.5">お問い合わせ種別</label>
+          <label for="contactTopic" class="block mb-2 text-[15px] font-bold">お問い合わせ種別</label>
           <select id="contactTopic" name="topic" class={inputClass} disabled={!ready}>
             <option value="プロダクトの不具合・機能要望">プロダクトの不具合・機能要望</option>
             <option value="記事について">記事について</option>
@@ -67,7 +65,7 @@ const inputClass =
           </select>
         </div>
         <div>
-          <label for="contactBody" class="block text-xs font-bold text-[#333] mb-1.5">内容<span class="text-orange ml-1">必須</span></label>
+          <label for="contactBody" class="block mb-2 text-[15px] font-bold">内容<span class="ml-2 text-[13px] text-rust">必須</span></label>
           <textarea id="contactBody" name="message" rows="6" required maxlength="4000" placeholder="お問い合わせ内容をご記入ください" class={inputClass} disabled={!ready}></textarea>
         </div>
         <!-- スパム対策（人には見えない入力欄） -->
@@ -77,7 +75,7 @@ const inputClass =
 
         <button
           type="submit"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-teal text-white text-sm font-bold hover:bg-teal-deep transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="btn btn-teal w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={!ready}
         >
           <Icon name="mail" class="w-4 h-4" />
@@ -85,7 +83,7 @@ const inputClass =
         </button>
       </form>
 
-      <div id="contactResult" class="hidden mt-5 p-4 text-sm leading-relaxed" role="status" aria-live="polite"></div>
+      <div id="contactResult" class="hidden mt-5 p-4 text-[15px] leading-[1.8]" role="status" aria-live="polite"></div>
     </div>
   </div>
 </BaseLayout>
@@ -97,7 +95,7 @@ const inputClass =
   const show = (ok: boolean, msg: string) => {
     if (!result) return;
     result.textContent = msg;
-    result.className = `mt-5 p-4 text-sm leading-relaxed border ${
+    result.className = `mt-5 p-4 text-[15px] leading-[1.8] border ${
       ok ? 'bg-[#f0fdf4] border-[#86efac] text-[#166534]' : 'bg-[#fef2f2] border-[#fca5a5] text-[#991b1b]'
     }`;
   };

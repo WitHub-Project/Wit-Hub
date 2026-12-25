@@ -26,7 +26,7 @@ const ws = src && typeof src !== 'string' ? [...new Set(widths.filter((w) => w <
 
 {
   src === null ? (
-    <div class:list={[className, 'bg-paper flex items-center justify-center text-[10px] tracking-[0.16em] text-faint']}>NOTE</div>
+    <div class:list={[className, 'bg-mist flex items-center justify-center text-[13px] text-slate']}>NOTE</div>
   ) : typeof src === 'string' ? (
     <img src={src} alt={alt} width="800" height="419" loading={loading} decoding="async" class={className} referrerpolicy="no-referrer" />
   ) : priority ? (

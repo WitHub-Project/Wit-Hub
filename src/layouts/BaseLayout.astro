@@ -28,6 +28,8 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   noindex?: boolean;
+  /** ヘッダーを最初の画面の絵（HomeHero）に溶け込ませる。トップ専用 */
+  overlayHeader?: boolean;
   /** プライバシーポリシー等の管理ページでは広告コードを読み込まない */
   disableAds?: boolean;
 }
@@ -43,6 +45,7 @@ const {
   publishedTime,
   modifiedTime,
   noindex = false,
+  overlayHeader = false,
   disableAds = false,
 } = Astro.props;
 
@@ -93,10 +96,9 @@ if (breadcrumbs && breadcrumbs.length > 1) {
 graph.push(...jsonLd);
 
 const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-// 使っているウェイトだけを指定します（Noto Sans JP は 400〜700 を1本の可変フォントで、明朝は見出しの 700 のみ）。
-// ウェイトを列挙すると Google Fonts の CSS が @font-face 約740件・約690KB に膨らむため、範囲指定で約250件・約230KB に抑えています。
-// ウェイトを増やすとき（例：明朝の 800）はここに追加してください。
-const fontsHref = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..700&family=Shippori+Mincho:wght@700&display=swap';
+// 書体は Zen Kaku Gothic New の1種類だけで、使っているウェイト（本文 500・太字 700・見出し 900）だけを指定します。
+// ウェイトを1つ増やすごとに Google Fonts の CSS が約110KB（圧縮後は約29KB）増えます。増やすときはここに追加してください。
+const fontsHref = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap';
 
 // ページ切り替えの高速化（Speculation Rules）：
 // Chrome / Edge では、サイト内リンクにホバー（約200ms）またはタップした時点で遷移先を裏で事前描画し、クリックで即座に表示します。
@@ -207,7 +209,7 @@ const speculationRules = JSON.stringify({
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-teal focus:shadow"
       >本文へスキップ</a
     >
-    <Header />
+    <Header overlay={overlayHeader} />
     <main id="main" class="flex-1 w-full">
       <slot />
     </main>
@@ -217,7 +219,7 @@ const speculationRules = JSON.stringify({
       id="backToTopBtn"
       type="button"
       aria-label="ページ上部へ戻る"
-      class="fixed bottom-6 right-6 z-30 w-10 h-10 bg-teal text-white border border-white/20 shadow-lg hover:bg-orange transition-all opacity-0 pointer-events-none translate-y-2 flex items-center justify-center"
+      class="fixed bottom-6 right-6 z-30 border-white/20 transition-all opacity-0 pointer-events-none translate-y-2 flex items-center justify-center w-12 h-12 bg-amber text-ink border-0 shadow-none hover:bg-orange"
       tabindex="-1"
     >
       <Icon name="arrow-up" class="w-4 h-4" />
@@ -243,7 +245,8 @@ const speculationRules = JSON.stringify({
         const max = document.documentElement.scrollHeight - window.innerHeight;
         if (bar && max > 0) bar.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
         if (backTop) {
-          const show = window.scrollY > 360;
+          // トップでは最初の画面いっぱいに絵があるので、絵を過ぎてから出します
+          const show = window.scrollY > (document.getElementById('hero') ? window.innerHeight * 0.8 : 360);
           backTop.classList.toggle('opacity-0', !show);
           backTop.classList.toggle('pointer-events-none', !show);
           backTop.classList.toggle('translate-y-2', !show);

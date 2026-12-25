@@ -6,22 +6,24 @@ export interface Crumb {
 }
 interface Props {
   items: Crumb[];
+  /** 文字色など。色は指定しなければ親の色を引き継ぎます */
+  class?: string;
 }
-const { items } = Astro.props;
+const { items, class: className } = Astro.props;
 ---
 
-<nav aria-label="パンくずリスト" class="text-xs text-subtle mb-5">
-  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+<nav aria-label="パンくずリスト" class:list={['text-[13px]', className]}>
+  <ol class="flex items-center gap-x-1.5">
     {
       items.map((c, i) => (
-        <li class="flex items-center gap-1.5 min-w-0">
-          {i > 0 && <span aria-hidden="true" class="text-[#c2beb5]">&gt;</span>}
+        <li class:list={['flex items-center gap-1.5', i < items.length - 1 ? 'shrink-0' : 'min-w-0']}>
+          {i > 0 && <span aria-hidden="true" >&gt;</span>}
           {i < items.length - 1 ? (
-            <a href={c.path} class="hover:text-teal transition-colors">
+            <a href={c.path} class="py-1 hover:underline underline-offset-4">
               {c.name}
             </a>
           ) : (
-            <span aria-current="page" class="text-ink font-bold truncate max-w-[16rem] sm:max-w-md">
+            <span aria-current="page" class="font-bold truncate max-w-[16rem] sm:max-w-md">
               {c.name}
             </span>
           )}

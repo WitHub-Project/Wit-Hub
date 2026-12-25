@@ -1,0 +1,33 @@
+---
+/** 記事の小さな一覧（関連記事）。画像・日付・題名を横に並べます */
+import Thumb from './Thumb.astro';
+import { articleUrl, type Article } from '../lib/articles';
+import { formatDate, isoDate } from '../lib/format';
+
+interface Props {
+  articles: Article[];
+  showDescription?: boolean;
+}
+const { articles, showDescription = false } = Astro.props;
+---
+
+<ul class="divide-y divide-line border-y border-line">
+  {
+    articles.map((a) => (
+      <li>
+        <a href={articleUrl(a)} class="py-5 flex gap-3.5 sm:gap-6 items-start group">
+          <span class="w-[112px] sm:w-[180px] aspect-[1.91/1] shrink-0 overflow-hidden bg-mist block">
+            <Thumb src={a.data.image} alt="" widths={[240, 360]} sizes="(min-width: 640px) 180px, 112px" />
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[13px] text-slate mb-1">
+              <span class="font-bold text-teal">{a.data.category}</span>　<time datetime={isoDate(a.data.publishedAt)}>{formatDate(a.data.publishedAt)}</time>
+            </span>
+            <span class="block text-[15px] sm:text-[17px] font-bold leading-[1.6] group-hover:text-teal transition-colors">{a.data.title}</span>
+            {showDescription && <span class="mt-1 hidden sm:line-clamp-2 text-[14px] leading-[1.75] text-slate">{a.data.description}</span>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
