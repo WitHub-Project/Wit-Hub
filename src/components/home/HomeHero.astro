@@ -4,6 +4,7 @@
  * 見出し・短いリード・主要導線と、5つの道具を表す「描き下ろしの図形」。図形は5秒ごとに次の道具の絵へ組み変わります
  * - 見出しなどの文字は動かしません（読みやすさを優先）
  * - 停止ボタンと、道具ごとの切り替えボタンがあります。prefers-reduced-motion では自動で切り替わりません
+ * - スマホでは文章を1行にしぼり、絵を大きく見せます（道具の名前は下の切り替えボタンで分かるため）
  * - 最初の場面は HTML に出力するので、JavaScript がなくても絵と文章が読めます
  */
 import Icon from '../Icon.astro';
@@ -18,11 +19,12 @@ const first = tools[0];
 <section id="hero" class="hero" aria-labelledby="hero-heading">
   <div class="hero-text">
     <h1 id="hero-heading">
-      <span class="hero-lead">不動産投資の判定・認知症ケア・ブロスタ分析・人狼・運転練習の無料Webツール</span>
+      <span class="hero-lead max-md:sr-only">不動産投資の判定・認知症ケア・ブロスタ分析・人狼・運転練習の無料Webツール</span>
       <span class="whitespace-nowrap">知恵とデータで、</span><br /><span class="whitespace-nowrap">日常の判断を研ぎ澄ます。</span>
     </h1>
     <p class="hero-body">
-      入力を端末の外に送らないプライバシー設計と実データ分析を軸に、介護・不動産投資・ゲーム・運転練習の無料Webツールと、その設計の解説記事をひとつの拠点から。
+      <span class="md:hidden">無料・登録不要で使える、5つのWebツール。</span>
+      <span class="hidden md:inline">入力を端末の外に送らないプライバシー設計と実データ分析を軸に、介護・不動産投資・ゲーム・運転練習の無料Webツールと、その設計の解説記事をひとつの拠点から。</span>
     </p>
     <div class="hero-actions">
       <a href="#productQuickPreview" class="hero-btn is-solid">プロダクトを見る <Icon name="arrow-down" class="w-4 h-4 hidden sm:block" /></a>

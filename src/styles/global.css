@@ -480,6 +480,15 @@
 .no-js .hero-tabs,
 .no-js .hero-pause { display: none; }
 
+/* スマホ：文章は見出しと1行だけにして、そのぶん余白をとる */
+@media (width < 768px) {
+  .hero { padding-top: 84px; }
+  .hero h1 { font-size: clamp(24px, 7.6vw, 40px); }
+  .hero-body { margin-top: 10px; }
+  .hero-actions { margin-top: 20px; }
+  .hero-stage { margin-top: 24px; }
+}
+
 @media (min-width: 1024px) {
   .hero {
     --side: max(40px, calc((100% - 1240px) / 2));
