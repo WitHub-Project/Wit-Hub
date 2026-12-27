@@ -572,14 +572,17 @@
   scroll-snap-type: x mandatory;
   -ms-overflow-style: none;
   scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
 }
+/* 横の動きは carousel.ts が受け持つ。縦のスクロールと拡大は、これまでどおりブラウザに任せる */
+.carousel-track[data-carousel-ready] { touch-action: pan-y pinch-zoom; }
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track > * {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.carousel-track.is-mouse-dragging {
+.carousel-track.is-dragging {
   cursor: grabbing;
   user-select: none;
   scroll-snap-type: none;

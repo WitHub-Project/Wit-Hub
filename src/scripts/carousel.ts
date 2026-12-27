@@ -4,7 +4,7 @@
  * - 3倍クローン（前後にクローンを1セットずつ）で無限ループ。スクロールが止まった時点で中央セットへ無音で再配置
  * - scroll-snap-type: x mandatory ＋ scroll-snap-stop: always で1枚ずつ吸着
  * - ピル型ドット（現在地が28pxへ伸長）＋件数カウンター（1 / N）
- * - PCではマウスドラッグにも対応（ドラッグ後のクリックは無効化）
+ * - 指とマウスのドラッグに対応。離すと1枚分の位置で、行き過ぎずに止まる（ドラッグ後のクリックは無効化）
  * - data-autoplay を付けると自動で送ります。マウスを乗せている・指で触れている・キーボードで操作している間は止まり、離してしばらくすると再開します
  *   画面にあまり見えていないとき・メニューを開いているとき・動きを減らす設定のときも送りません。止めるボタンも出します
  * - 送った直後に carousel:enter（detail.index = 新しく見えてくる項目）を発火します
@@ -221,6 +221,7 @@ function setupCarousel(track: HTMLElement) {
 
   // ---- 前へ / 次へボタン ----
   const go = (dir: 1 | -1) => {
+    if (dragging) return;
     rebase();
     const s = step();
     const target = (Math.round(track.scrollLeft / s) + dir) * s;
@@ -244,41 +245,86 @@ function setupCarousel(track: HTMLElement) {
     }
   });
 
-  // ---- マウスドラッグ（タッチは標準スクロールに任せる） ----
+  // ---- 指・マウスのドラッグ ----
+  // 指の横スクロールもここで動かす。標準の慣性スクロールに任せると、iPhone で止まるときに行き過ぎて戻る（バウンドする）ため
   let dragging = false;
-  let pointerDown = false;
   let moved = false;
+  let pointerId: number | null = null;
   let startX = 0;
   let startLeft = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  /** 直近の指の速さ（px/ms。右へ動かすと正） */
+  let velocity = 0;
+  let frame = 0;
+
+  /** 行き過ぎずに left で止まる。止まるまでスナップと再配置は休ませる */
+  const glideTo = (left: number) => {
+    const begin = track.scrollLeft;
+    const began = performance.now();
+    const duration = reduceMotion() ? 0 : 320;
+    const tick = (now: number) => {
+      const t = duration ? Math.min(1, Math.max(0, now - began) / duration) : 1;
+      track.scrollLeft = begin + (left - begin) * (1 - (1 - t) ** 3);
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      stopGlide();
+      rebase();
+      updateIndicator();
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  const stopGlide = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    dragging = false;
+    track.classList.remove('is-dragging');
+  };
+
   track.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    pointerDown = true;
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointerId = e.pointerId;
     moved = false;
-    startX = e.clientX;
-    startLeft = track.scrollLeft;
+    startX = lastX = e.clientX;
+    lastTime = e.timeStamp;
+    velocity = 0;
   });
   window.addEventListener('pointermove', (e) => {
-    if (!pointerDown) return;
-    const dx = e.clientX - startX;
-    if (!dragging && Math.abs(dx) > 6) {
+    if (e.pointerId !== pointerId) return;
+    if (!moved) {
+      if (Math.abs(e.clientX - startX) <= 6) return;
+      stopGlide();
+      rebase();
       dragging = true;
       moved = true;
-      track.classList.add('is-mouse-dragging');
+      track.classList.add('is-dragging');
+      startX = lastX = e.clientX;
+      startLeft = track.scrollLeft;
     }
-    if (dragging) track.scrollLeft = startLeft - dx * 1.15;
+    const elapsed = e.timeStamp - lastTime;
+    if (elapsed > 0) velocity = (e.clientX - lastX) / elapsed;
+    lastX = e.clientX;
+    lastTime = e.timeStamp;
+    track.scrollLeft = startLeft - (e.clientX - startX) * (e.pointerType === 'mouse' ? 1.15 : 1);
   });
-  window.addEventListener('pointerup', () => {
-    if (!pointerDown) return;
-    pointerDown = false;
-    if (!dragging) return;
-    dragging = false;
-    track.classList.remove('is-mouse-dragging');
+  const endDrag = (e: PointerEvent) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!moved) return;
     const s = step();
     const delta = track.scrollLeft - startLeft;
+    const base = Math.round(startLeft / s);
     let idx = Math.round(track.scrollLeft / s);
-    if (Math.abs(delta) > 35 && Math.abs(delta) < s * 0.5) idx = Math.round(startLeft / s) + (delta > 0 ? 1 : -1);
-    track.scrollTo({ left: idx * s, behavior: behavior() });
-  });
+    const flicked = e.timeStamp - lastTime < 80 && Math.abs(velocity) > 0.3 && velocity * delta < 0;
+    if (idx === base && (Math.abs(delta) > 35 || flicked)) idx = base + (delta > 0 ? 1 : -1);
+    const cards = track.children as HTMLCollectionOf<HTMLElement>;
+    const card = cards[Math.min(cards.length - 1, Math.max(0, idx))];
+    glideTo(card.offsetLeft - cards[0].offsetLeft);
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
   // ドラッグ直後のクリック（リンク遷移）を抑止
   track.addEventListener(
     'click',
