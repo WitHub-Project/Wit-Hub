@@ -9,6 +9,7 @@ author: Wit-Hub 編集部
 image: ../../assets/images/articles/care-ai-subtraction.jpg
 imageAlt: 夕暮れのベランダから建物を見つめる子どもの後ろ姿を、ぼやけた写真のように描いたイラスト
 relatedProduct: yorisoi-note
+draft: true
 ---
 
 1940年代のバルセロナ。6歳のマリアさんは、お父さんに会いたくなると、同じ建物のご近所さんの部屋へ行きました。
