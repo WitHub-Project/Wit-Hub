@@ -295,11 +295,12 @@ function setupCarousel(track: HTMLElement) {
     if (e.pointerId !== pointerId) return;
     if (!moved) {
       if (Math.abs(e.clientX - startX) <= 6) return;
-      stopGlide();
-      rebase();
+      // 止まる途中でつかみ直しても吸着で戻らないよう、スナップは外したままにする
+      cancelAnimationFrame(frame);
       dragging = true;
       moved = true;
       track.classList.add('is-dragging');
+      rebase();
       startX = lastX = e.clientX;
       startLeft = track.scrollLeft;
     }
