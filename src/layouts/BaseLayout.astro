@@ -104,14 +104,16 @@ const fontsHref = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:
 // Chrome / Edge では、サイト内リンクにホバー（約200ms）またはタップした時点で遷移先を裏で事前描画し、クリックで即座に表示します。
 // 新しいタブで開くリンク・ページ内リンク・フィード等のファイルは対象外。個別に外したいリンクには data-no-prerender を付けてください。
 // 非対応ブラウザ（Safari・Firefox）では astro.config.mjs の prefetch（HTMLの先読み）だけが効きます。
+// 条件は href_matches（「/*.xml」のようなパスの型）ではなく CSS セレクターで、「/」を含めずに書きます。
+// Google がこの型を実在するURLと読み違えて、Search Console に「見つかりませんでした（404）」として載せたためです（2026-12-28）。
 const speculationRules = JSON.stringify({
   prerender: [
     {
       source: 'document',
       where: {
         and: [
-          { href_matches: '/*' },
-          { not: { href_matches: ['/rss.xml', '/sitemap*', '/*.txt', '/*.xml'] } },
+          { selector_matches: 'a[href]' },
+          { not: { selector_matches: '[href^=http], [href^=mailto], [href$=xml], [href$=txt]' } },
           { not: { selector_matches: '[target=_blank], [download], [href^="#"], [data-no-prerender]' } },
         ],
       },
