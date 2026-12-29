@@ -8,7 +8,7 @@ export const PRODUCT_UPDATED = {
   'wit-landlord': '2026-12-24',
   'yorisoi-note': '2026-12-24',
   'village-log': '2026-12-24',
-  'driving-simulator': '2026-12-24',
+  'driving-simulator': '2026-12-30',
 } as const;
 
 export type ProductId = keyof typeof PRODUCT_UPDATED;
