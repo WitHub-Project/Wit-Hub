@@ -15,18 +15,20 @@ interface Props {
 }
 const { product: p, maxFeatures, titleTag: TitleTag = 'h3', class: className } = Astro.props;
 const scene = getScene(p.id)!;
+// トップの横スクロールでは、スマホだけ縦を詰める。高さは一番長いカードにそろい、短いカードの余りは絵が広がって埋める
+const compact = Boolean(maxFeatures);
 ---
 
 <article class:list={['bg-white flex flex-col', className]} data-art-card>
-  <a href={`/products/${p.id}/`} class="flex-1 block">
-    <div class="relative h-[150px] overflow-hidden" style={`background:${scene.bg}`}>
+  <a href={`/products/${p.id}/`} class:list={['flex-1 block', compact && 'max-sm:flex max-sm:flex-col']}>
+    <div class:list={['relative h-[150px] overflow-hidden', compact && 'max-sm:h-auto max-sm:flex-[1_0_96px]']} style={`background:${scene.bg}`}>
       <div class="absolute left-1/2 bottom-0 h-full aspect-[700/640] -translate-x-1/2">
         <Shapes scene={scene} />
       </div>
     </div>
-    <div class="px-[22px] pt-5 pb-[18px]">
+    <div class:list={['px-[22px] pt-5 pb-[18px]', compact && 'max-sm:pt-4 max-sm:pb-3.5']}>
       <div class="flex items-center gap-3.5">
-        <Image src={p.icon} alt="" width={120} height={120} class="product-icon w-[60px] h-[60px] rounded-[13px]" />
+        <Image src={p.icon} alt="" width={120} height={120} class:list={['product-icon w-[60px] h-[60px] rounded-[13px]', compact && 'max-sm:w-[50px] max-sm:h-[50px] max-sm:rounded-[11px]']} />
         <div class="min-w-0">
           <p class="text-[13px] text-slate">
             <span class="font-bold text-rust">{p.shortLabel}</span>　{p.status}
@@ -34,14 +36,14 @@ const scene = getScene(p.id)!;
           <TitleTag class="mt-0.5 text-[19px] sm:text-[20px] font-black leading-[1.4] tracking-[-0.03em]">{p.name}</TitleTag>
         </div>
       </div>
-      <p class="mt-3 text-[14px] font-bold leading-[1.65]">{p.tagline}</p>
+      <p class:list={['mt-3 text-[14px] font-bold leading-[1.65]', compact && 'max-sm:mt-2.5']}>{p.tagline}</p>
       <p class:list={['mt-1.5 text-[14px] leading-[1.75] text-slate', maxFeatures && 'line-clamp-3']}>{p.summary}</p>
-      <ul class="mt-3.5 flex flex-wrap gap-1.5" aria-label="主な特徴">
+      <ul class:list={['mt-3.5 flex flex-wrap gap-1.5', compact && 'max-sm:mt-2.5']} aria-label="主な特徴">
         {p.features.slice(0, maxFeatures).map((f) => <li class="px-2.5 py-0.5 bg-mist text-[13px] text-[#24434f]">{f}</li>)}
       </ul>
     </div>
   </a>
-  <div class="px-[22px] py-[5px] border-t border-[#dde5e8] flex items-center justify-between text-[14px] font-bold">
+  <div class:list={['px-[22px] py-[5px] border-t border-[#dde5e8] flex items-center justify-between text-[14px] font-bold', compact && 'max-sm:py-0']}>
     <a href={`/products/${p.id}/`} class="min-h-12 inline-flex items-center text-slate hover:text-teal">
       詳細・免責<span class="sr-only">（{p.name}）</span>
     </a>
