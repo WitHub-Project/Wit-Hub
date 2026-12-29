@@ -3,7 +3,7 @@ title: 利回りで選ぶ富裕層は、わずか6%だった｜2026年末の不�
 seoTitle: 利回り重視は6%｜2026年末の不動産投資、4つの変化
 description: 富裕層向け調査で、物件選びの「利回り重視」は6%でした。2026年に起きた4つの変化と4つの作戦から、物件の広告で利回りの次に何を確かめるかを、はじめての人にも分かるようにまとめます。
 kicker: 不動産・2026年の動き
-category: 技術解説
+category: トピックス
 publishedAt: 2026-12-29
 author: Wit-Hub 編集部
 image: ../../assets/images/articles/real-estate-investment-trends-2026.jpg

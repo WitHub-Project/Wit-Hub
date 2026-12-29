@@ -19,7 +19,7 @@ const articles = defineCollection({
       description: z.string(),
       /** タイトル上の小見出し（例：データ分析の裏側） */
       kicker: z.string(),
-      category: z.enum(['設計・開発ログ', '技術解説', 'リリースノート']),
+      category: z.enum(['設計・開発ログ', '技術解説', 'トピックス', 'リリースノート']),
       publishedAt: z.coerce.date(),
       updatedAt: z.coerce.date().optional(),
       author: z.string().default('Wit-Hub 編集部'),

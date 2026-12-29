@@ -122,7 +122,7 @@ Node.js は `.node-version`（22 系）で指定しています。
 title: 記事タイトル（<title> と h1 に使用）
 description: 検索結果・OGP・一覧に表示する要約（80〜120字目安）
 kicker: タイトル上の小見出し
-category: 技術解説            # 設計・開発ログ / 技術解説 / リリースノート
+category: 技術解説            # 設計・開発ログ / 技術解説 / トピックス / リリースノート
 publishedAt: 2026-12-20
 updatedAt: 2026-12-22         # 任意
 image: ../../assets/images/articles/my-article.jpg   # 1.91:1 推奨（例 1200×630）
