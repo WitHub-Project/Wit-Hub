@@ -4,6 +4,7 @@ import Thumb from './Thumb.astro';
 import Icon from './Icon.astro';
 import type { FeedItem } from '../lib/feed';
 import { formatDate, isoDate } from '../lib/format';
+import { newUntil } from '../lib/live-notes';
 
 interface Props {
   item: FeedItem;
@@ -24,7 +25,7 @@ const { item, titleTag: TitleTag, reveal } = Astro.props;
         <div class="aspect-[1.91/1] w-full overflow-hidden relative bg-mist">
           <Thumb src={item.image} alt="" sizes="(min-width: 1024px) 190px, 30vw" widths={[240, 400]} />
           {item.isNew && (
-            <span data-new-badge class="absolute top-0 left-0 px-2 bg-amber text-[13px] font-bold">NEW</span>
+            <span data-new-until={newUntil(item)} class="absolute top-0 left-0 px-2 bg-amber text-[13px] font-bold">NEW</span>
           )}
         </div>
       </div>

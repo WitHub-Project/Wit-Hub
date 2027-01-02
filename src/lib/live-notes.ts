@@ -20,9 +20,12 @@ export type LiveFeed = keyof typeof LIVE_FEEDS;
 
 export const NOTE_DEFAULT_EXCERPT = 'noteで公開中の最新AI・技術トレンド記事です。';
 
-const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-/** NEW を付ける新しさか（公開から7日以内） */
-export const isRecent = (date: Date, now: number): boolean => now - date.getTime() < NEW_WINDOW_MS;
+const HOUR_MS = 60 * 60 * 1000;
+/** 公開から NEW を付けておく長さ。note は1日に数本出るため、短くしています */
+const NEW_WINDOW_MS = { withub: 7 * 24 * HOUR_MS, note: 24 * HOUR_MS } as const;
+/** NEW を外す時刻（ミリ秒） */
+export const newUntil = ({ source, date }: Pick<FeedItem, 'source' | 'date'>): number =>
+  date.getTime() + NEW_WINDOW_MS[source];
 
 /** 混合リストの並び順：日付の新しい順（同日なら独自記事を優先） */
 export function compareFeed(a: Pick<FeedItem, 'source' | 'date'>, b: Pick<FeedItem, 'source' | 'date'>): number {
@@ -58,17 +61,15 @@ export const NOTE_TEMPLATES = [
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const NEW_BADGE = /<span data-new-badge[^>]*>NEW<\/span>/;
-
-function fillTemplate(template: string, note: RssNote, now: number): string {
-  const html = template
+function fillTemplate(template: string, note: RssNote): string {
+  return template
     .replaceAll(MARK.url, () => escapeHtml(note.url))
     .replaceAll(MARK.image, () => escapeHtml(note.image ?? ''))
     .replaceAll(isoDate(MARK.date), isoDate(note.date))
     .replaceAll(formatDate(MARK.date), formatDate(note.date))
+    .replaceAll(String(newUntil(markItem)), String(newUntil({ source: 'note', date: note.date })))
     .replaceAll(MARK.excerpt, () => escapeHtml(note.excerpt || NOTE_DEFAULT_EXCERPT))
     .replaceAll(MARK.title, () => escapeHtml(note.title));
-  return isRecent(note.date, now) ? html : html.replace(NEW_BADGE, '');
 }
 
 /**
@@ -100,11 +101,16 @@ function takeTemplates(source: string): { html: string; templates: Map<string, s
   return { html, templates };
 }
 
+/** 期限を過ぎた NEW の印を外す（期限は FeedRow.astro が印に書いています） */
+const dropOldBadges = (html: string, now: number): string =>
+  replaceBlocks(html, '<span data-new-until="', '</span>', (badge) => (now < Number(firstValue(badge)) ? badge : ''));
+
 const rowDate = (html: string): Date => new Date(html.match(/<time datetime="([^"]+)"/)?.[1] ?? 0);
 
 /**
  * ビルド済みのHTMLの note 欄を notes の内容に差し替えて返します。
  * notes が null（note から取得できなかった）のときは、ビルド時の note 記事をそのまま残します。
+ * NEW の印は、どちらのときも now の時点で期限を過ぎたものを外します。
  */
 export function applyLiveNotes(source: string, notes: RssNote[] | null, now: number): string {
   // 差し替える範囲（最初の目印から混合リストの終わりまで）だけを扱い、前後はそのまま返す
@@ -112,17 +118,17 @@ export function applyLiveNotes(source: string, notes: RssNote[] | null, now: num
   const start = Math.min(...marks);
   const end = source.indexOf('</ul>', source.indexOf('<ul data-live-feed="')) + '</ul>'.length;
   if (start < 0 || end < start) throw new Error('note marks are missing');
-  return source.slice(0, start) + applyToSection(source.slice(start, end), notes, now) + source.slice(end);
+  return source.slice(0, start) + dropOldBadges(applyToSection(source.slice(start, end), notes), now) + source.slice(end);
 }
 
-function applyToSection(source: string, notes: RssNote[] | null, now: number): string {
+function applyToSection(source: string, notes: RssNote[] | null): string {
   const { html, templates } = takeTemplates(source);
   if (!notes) return html;
 
   const render = (kind: 'row' | 'pickup', note: RssNote): string => {
     const template = templates.get(`${kind}-${note.image ? 'image' : 'plain'}`);
     if (template === undefined) throw new Error(`note template "${kind}" is missing`);
-    return fillTemplate(template, note, now);
+    return fillTemplate(template, note);
   };
 
   // ピックアップ：note の枠を、最新の記事で前から順に埋める
@@ -138,8 +144,7 @@ function applyToSection(source: string, notes: RssNote[] | null, now: number): s
     const { notes: max, limit } = LIVE_FEEDS[firstValue(list) as LiveFeed];
     const rows = notes.slice(0, max).map((note) => ({ source: 'note' as FeedItem['source'], date: note.date, html: render('row', note) }));
     replaceBlocks(list, '<li data-source="withub"', '</li>', (row) => {
-      const date = rowDate(row);
-      rows.push({ source: 'withub', date, html: isRecent(date, now) ? row : row.replace(NEW_BADGE, '') });
+      rows.push({ source: 'withub', date: rowDate(row), html: row });
       return '';
     });
     const shown = rows.sort(compareFeed).slice(0, limit);

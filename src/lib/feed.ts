@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import type { Article } from './articles';
 import { articleUrl } from './articles';
 import type { NoteItem } from '../data/notes';
-import { NOTE_DEFAULT_EXCERPT, compareFeed, isRecent } from './live-notes';
+import { NOTE_DEFAULT_EXCERPT, compareFeed, newUntil } from './live-notes';
 
 export interface FeedItem {
   source: 'withub' | 'note';
@@ -29,7 +29,7 @@ export const articleToFeed = (a: Article): FeedItem => ({
   excerpt: a.data.description,
   category: a.data.category,
   kicker: a.data.kicker,
-  isNew: isRecent(a.data.publishedAt, buildTime),
+  isNew: buildTime < newUntil({ source: 'withub', date: a.data.publishedAt }),
 });
 
 export const noteToFeed = (n: NoteItem): FeedItem => ({
@@ -42,7 +42,7 @@ export const noteToFeed = (n: NoteItem): FeedItem => ({
   excerpt: n.excerpt || NOTE_DEFAULT_EXCERPT,
   category: 'note連載',
   kicker: '外部記事',
-  isNew: isRecent(n.date, buildTime),
+  isNew: buildTime < newUntil({ source: 'note', date: n.date }),
 });
 
 /** 独自記事とnote記事を日付順に混合（同日なら独自記事を優先） */
