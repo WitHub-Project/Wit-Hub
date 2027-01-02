@@ -158,7 +158,7 @@ if (drawer && opener && closer && dim) {
     tools.setAttribute('aria-expanded', String(!list.hidden));
   });
 
-  // 左へスワイプして閉じる
+  // 右へスワイプして閉じる
   let x = 0;
   let y = 0;
   drawer.addEventListener('touchstart', (e) => ({ clientX: x, clientY: y } = e.touches[0]), { passive: true });
@@ -167,7 +167,7 @@ if (drawer && opener && closer && dim) {
     (e) => {
       const dx = e.changedTouches[0].clientX - x;
       const dy = e.changedTouches[0].clientY - y;
-      if (dx < -56 && Math.abs(dx) > Math.abs(dy) * 1.5) set(false);
+      if (dx > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) set(false);
     },
     { passive: true },
   );

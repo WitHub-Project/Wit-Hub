@@ -208,7 +208,9 @@
   transition: opacity 0.3s;
 }
 
-/* 引き出しメニュー（スマホ・タブレット） */
+/* 引き出しメニュー（スマホ・タブレット）
+   開くとき：細いオレンジの面が先に走り、あとから濃い面が重なる → 三本線がその場で×に変わり、項目が上から順に現れる
+   項目は現れている途中でも押せます。閉じるときは全体が一緒に引っ込みます */
 .drawer-dim {
   z-index: 50;
   background: rgba(12, 26, 34, 0.55);
@@ -216,14 +218,15 @@
 .drawer {
   position: fixed;
   z-index: 51;
-  inset: 0 auto 0 0;
-  width: min(88%, 380px);
+  inset: 0 0 0 auto;
+  width: var(--drawer-w);
+  overflow: clip;
   display: flex;
   flex-direction: column;
   background: var(--color-teal-night);
   color: #fff;
   visibility: hidden;
-  transform: translateX(-100%);
+  transform: translateX(100%);
   transition:
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     visibility 0s 0.3s;
@@ -231,7 +234,58 @@
 .drawer.is-open {
   visibility: visible;
   transform: none;
-  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.46s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+:root { --drawer-w: min(88vw, 380px); }
+.drawer-edge {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 0 auto;
+  width: var(--drawer-w);
+  background: var(--color-amber);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 0.3s;
+}
+.drawer-dim.is-open + .drawer-edge {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.44s cubic-bezier(0.2, 0.88, 0.2, 1);
+}
+/* 閉じるボタンは面と逆向きに動かして、三本線と同じ場所に止まって見えるようにする（面の外は .drawer の clip で見えない） */
+.drawer-close {
+  transform: translateX(calc(var(--drawer-w) * -1));
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.drawer.is-open .drawer-close {
+  transform: none;
+  transition: transform 0.46s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.drawer-close path { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.drawer-close path:nth-child(1) { transform-origin: 12px 6px; }
+.drawer-close path:nth-child(2) { transform-origin: 12px 12px; }
+.drawer-close path:nth-child(3) { transform-origin: 12px 18px; }
+.drawer.is-open .drawer-close path { transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s; }
+.drawer.is-open .drawer-close path:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.drawer.is-open .drawer-close path:nth-child(2) { transform: scaleX(0); }
+.drawer.is-open .drawer-close path:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.drawer-item {
+  opacity: 0;
+  transform: translateX(28px);
+  /* 閉じ終わってから元の位置に戻す */
+  transition:
+    opacity 0s 0.3s,
+    transform 0s 0.3s;
+}
+.drawer.is-open .drawer-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease-out calc(0.1s + var(--i, 0) * 0.03s),
+    transform 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.1s + var(--i, 0) * 0.03s);
 }
 .drawer-link {
   min-height: 54px;
@@ -256,10 +310,11 @@
   .site-header *,
   .mega-dim,
   .drawer,
-  .drawer-dim,
-  .drawer-link svg {
+  .drawer *,
+  .drawer-dim {
     transition: none !important;
   }
+  .drawer-edge { display: none; }
 }
 
 /* ===== 描き下ろしの図形（トップ・カード・メニュー） ===== */
