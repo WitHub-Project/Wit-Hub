@@ -241,6 +241,8 @@ const speculationRules = JSON.stringify({
       // スクロール進捗バー / トップへ戻る / スクロール表示アニメーション
       const bar = document.getElementById('scrollProgressBar');
       const backTop = document.getElementById('backToTopBtn');
+      // 横スクロールの点と枚数の行（トップだけ）
+      const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-indicator]'), (track) => document.getElementById(track.dataset.indicator ?? ''));
       let ticking = false;
       const onScroll = () => {
         ticking = false;
@@ -248,7 +250,13 @@ const speculationRules = JSON.stringify({
         if (bar && max > 0) bar.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
         if (backTop) {
           // トップでは最初の画面いっぱいに絵があるので、絵を過ぎてから出します
-          const show = window.scrollY > (document.getElementById('hero') ? window.innerHeight * 0.8 : 360);
+          const pastHero = window.scrollY > (document.getElementById('hero') ? window.innerHeight * 0.8 : 360);
+          // 矢印や枚数に重なる画面幅では、その横スクロールを過ぎてから出します
+          const covers = counters.some((el) => {
+            const r = el?.getBoundingClientRect();
+            return !!r && r.right > backTop.offsetLeft && r.bottom + 16 > backTop.offsetTop;
+          });
+          const show = pastHero && !covers;
           backTop.classList.toggle('opacity-0', !show);
           backTop.classList.toggle('pointer-events-none', !show);
           backTop.classList.toggle('translate-y-2', !show);
