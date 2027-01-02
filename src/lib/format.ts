@@ -1,12 +1,5 @@
-const dateFmt = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
-/** 2026/12/13 形式 */
-export const formatDate = (d: Date): string => dateFmt.format(d);
+/** 2026/12/13 形式（日本時間） */
+export const formatDate = (d: Date): string => isoDate(d).slice(0, 10).replaceAll('-', '/');
 
 /** 2026年12月13日 形式 */
 export const formatDateLong = (d: Date): string =>

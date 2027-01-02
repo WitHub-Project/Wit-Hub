@@ -2,15 +2,17 @@
 /**
  * 独自記事＋note記事の混合リスト（設計書 Block 4 新着記事）
  * - 「すべて / Wit-Hub記事 / note記事」の即時フィルタタブ（全件をHTMLに出力し、JSで表示を切り替え）
+ * - 公開中は src/worker.ts が、ひな型（template）を使って note 記事を最新のものに差し替えます
  * - note記事は「note ↗」バッジ付きで外部リンク（target="_blank" rel="noopener noreferrer"）
  */
-import Thumb from './Thumb.astro';
-import Icon from './Icon.astro';
+import FeedRow from './FeedRow.astro';
 import type { FeedItem } from '../lib/feed';
-import { formatDate, isoDate } from '../lib/format';
+import { NOTE_TEMPLATES, type LiveFeed } from '../lib/live-notes';
 
 interface Props {
   items: FeedItem[];
+  /** note 記事を差し替えるときの件数の決まり（LIVE_FEEDS のキー） */
+  live: LiveFeed;
   /** 見出し（h2）。省略時は見出しなし */
   heading?: string;
   headingLink?: { href: string; label: string };
@@ -20,8 +22,7 @@ interface Props {
   /** スクロールで画面に入ったときに、下からふわっと表示する */
   reveal?: boolean;
 }
-const { items, heading, headingLink, showTabs = true, titleTag = 'h3', reveal = false } = Astro.props;
-const TitleTag = titleTag;
+const { items, live, heading, headingLink, showTabs = true, titleTag = 'h3', reveal = false } = Astro.props;
 const counts = {
   all: items.length,
   withub: items.filter((i) => i.source === 'withub').length,
@@ -58,7 +59,7 @@ const TABS = [
                 class="feed-tab py-1 border bg-white transition-colors px-1 sm:px-4 min-h-[46px] flex-1 sm:flex-none -ml-px font-bold border-ink hover:bg-mist whitespace-nowrap"
               >
                 {tab.label}
-                <span class="sr-only">（{counts[tab.key]}件）</span>
+                <span class="sr-only" data-feed-count={tab.key}>（{counts[tab.key]}件）</span>
               </button>
             ))}
           </div>
@@ -67,49 +68,17 @@ const TABS = [
     )
   }
 
-  <ul class="divide-y divide-line border-t border-line">
+  {
+    NOTE_TEMPLATES.map(({ key, item }) => (
+      <template data-note-template={`row-${key}`}>
+        <FeedRow item={item} titleTag={titleTag} reveal={reveal} />
+      </template>
+    ))
+  }
+  <ul data-live-feed={live} class="divide-y divide-line border-t border-line">
     {
       items.map((item) => (
-        <li data-source={item.source} class:list={[reveal && 'reveal-item']}>
-          <article class="py-5">
-            <a
-              href={item.url}
-              class="group grid grid-cols-12 items-start gap-3.5 sm:gap-6"
-              {...(item.source === 'note' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              <div class="col-span-4 sm:col-span-3">
-                <div class="aspect-[1.91/1] w-full overflow-hidden relative bg-mist">
-                  <Thumb src={item.image} alt="" sizes="(min-width: 1024px) 190px, 30vw" widths={[240, 400]} />
-                  {item.isNew && (
-                    <span class="absolute top-0 left-0 px-2 bg-amber text-[13px] font-bold">NEW</span>
-                  )}
-                </div>
-              </div>
-              <div class="col-span-8 sm:col-span-9">
-                <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                  {item.source === 'note' ? (
-                    <span class="note-tag">
-                      note <Icon name="arrow-up-right" class="w-3 h-3" />
-                      <span class="sr-only">（外部サイト・新しいタブで開きます）</span>
-                    </span>
-                  ) : (
-                    <>
-                      <span class="font-bold text-teal text-[13px]">{item.category}</span>
-                      <span class="font-bold text-[13px] hidden sm:inline text-rust">{item.kicker}</span>
-                    </>
-                  )}
-                  <time datetime={isoDate(item.date)} class="tabular-nums text-[13px] text-slate sm:ml-auto">
-                    {formatDate(item.date)}
-                  </time>
-                </div>
-                <TitleTag class="text-[15px] sm:text-[17px] font-bold text-ink group-hover:text-teal mb-1.5 transition-colors leading-[1.6]">
-                  {item.title}
-                </TitleTag>
-                <p class="hidden sm:line-clamp-2 text-[14px] text-slate leading-[1.75]">{item.excerpt}</p>
-              </div>
-            </a>
-          </article>
-        </li>
+        <FeedRow item={item} titleTag={titleTag} reveal={reveal} />
       ))
     }
   </ul>

@@ -7,11 +7,12 @@ import Icon from '../../components/Icon.astro';
 import { getArticles, articleUrl } from '../../lib/articles';
 import { getNotes } from '../../data/notes';
 import { mixFeed } from '../../lib/feed';
+import { LIVE_FEEDS } from '../../lib/live-notes';
 import { SITE, absoluteUrl } from '../../config/site';
 
 const articles = await getArticles();
 const notes = await getNotes();
-const feed = mixFeed(articles, notes);
+const feed = mixFeed(articles, notes.slice(0, LIVE_FEEDS.articles.notes));
 
 const crumbs = [
   { name: 'トップ', path: '/' },
@@ -50,7 +51,7 @@ const jsonLd = [
   <div class="wrap py-9 sm:py-14">
     <div class="with-aside">
       <div class="min-w-0">
-        <FeedList items={feed} titleTag="h2" />
+        <FeedList items={feed} live="articles" titleTag="h2" />
 
         <div class="mt-10 bg-mist p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p class="text-[15px] leading-[1.85]">

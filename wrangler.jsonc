@@ -1,15 +1,20 @@
-// Cloudflare Workers の設定（静的サイトとして dist/ を配信します。Worker のスクリプトはありません）
+// Cloudflare Workers の設定（静的サイトとして dist/ を配信します。note 欄のあるページだけ src/worker.ts を通します）
 // Workers Builds（Git 連携）では、ビルドコマンド `npm run build` のあとに `npx wrangler deploy` がこの設定で実行されます。
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Cloudflare ダッシュボード上の Worker 名と一致させる必要があります
   "name": "wit-hub",
+  // トップと記事一覧の note 欄を最新の記事に差し替えるスクリプト
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-12-15",
   // 独自ドメイン（DNS は同じ Cloudflare アカウントで管理）。デプロイ時に DNS レコードと SSL 証明書が自動で作られます。
   // src/config/site.ts の url と一致させてください
   "routes": [{ "pattern": "withub.jp", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // ここに書いたページだけスクリプトを通します。ほかは静的ファイルを直接配信します
+    "run_worker_first": ["/", "/articles/"],
     // /about → /about/ へリダイレクト（Astro の trailingSlash: 'always' に合わせる）
     "html_handling": "auto-trailing-slash",
     // 存在しない URL には dist/404.html をステータス 404 で返す

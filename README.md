@@ -3,7 +3,7 @@
 「知恵とデータで、日常の判断を研ぎ澄ます。」— Wit-Hub 公式サイト（プロダクトハブ＆メディア）のソースです。
 
 - **Astro（静的サイト生成）+ Tailwind CSS v4 + Markdown 記事**
-- 全ページを HTML として事前生成し、Cloudflare Workers（静的アセット）で配信します
+- 全ページを HTML として事前生成し、Cloudflare Workers（静的アセット）で配信します。note 欄だけは、表示のときに最新の記事へ差し替えます
 - SEO（canonical / OGP / 構造化データ / sitemap / robots.txt / RSS）と Google AdSense 審査に必要なページ・設定を組み込み済みです
 
 ---
@@ -25,12 +25,14 @@ Node.js **22.23.4 以上**が必要です（`.node-version` で 22 系を指定�
 
 ## 2. Cloudflare Workers との接続
 
-配信設定は **`wrangler.jsonc`** にあります。Worker のスクリプトは持たず、`dist/` の静的ファイルだけを配信します。
+配信設定は **`wrangler.jsonc`** にあります。`dist/` の静的ファイルを配信し、トップと記事一覧だけ `src/worker.ts` を通します（[5. note 記事の取り込み](#5-note-記事の取り込み)）。
 
 | 設定 | 内容 |
 | --- | --- |
 | `name` | `wit-hub`（ダッシュボード上の Worker 名もこれに合わせてください） |
+| `main` | `./src/worker.ts`：note 欄を最新の記事に差し替えるスクリプト |
 | `assets.directory` | `./dist` |
+| `assets.run_worker_first` | スクリプトを通すページ（`/` と `/articles/`）。ほかは静的ファイルを直接配信 |
 | `assets.html_handling` | `auto-trailing-slash`：`/about` → `/about/` に 307 リダイレクト |
 | `assets.not_found_handling` | `404-page`：存在しない URL には `404.html` をステータス 404 で返す |
 
@@ -145,26 +147,26 @@ draft: false                  # true でビルド対象外
 
 ## 5. note 記事の取り込み
 
-`src/data/notes.ts` がビルド時に `https://note.com/funame/rss` を取得し、トップのピックアップ・新着記事・記事一覧に表示します。
+`https://note.com/funame/rss` を読み、トップのピックアップ・新着記事・記事一覧に表示します。読むのは次の 2 回です。
+
+1. **ビルド時**（`src/data/notes.ts`）：その時点の記事を HTML に入れます。下の 2 で読めないときの予備になります
+2. **表示のとき**（`src/worker.ts`）：トップと記事一覧の note 欄を最新の記事に差し替えます。再ビルドや鍵の登録は不要です
 
 - note の記事は外部リンク（`note ↗`）として表示し、サイト内にコピーはしません
-- RSS の取得は失敗時に最大 3 回まで再試行します。それでも取れなかった場合は次のとおりです
+- ビルド時の RSS の取得は失敗時に最大 3 回まで再試行します。それでも取れなかった場合は次のとおりです
   - **Cloudflare でのビルド**：ビルドを失敗させます。公開中のサイトは前回のデプロイのまま残るので、note 記事がサンプルに置き換わることはありません
   - **ローカルでのビルド**：同梱のサンプル（`FALLBACK_NOTES`）で表示してビルドを続けます
   - note 側の長期障害などで、Cloudflare でもサンプル表示のまま公開したい場合は、Worker の **設定 → ビルド → 変数とシークレット** に `NOTE_RSS_STRICT` = `0` を設定してください
 
-### 毎日の自動反映（GitHub Actions）
+### 新着が載るまでの時間
 
-note の新着はビルド時に取り込むため、`.github/workflows/daily-rebuild.yml` が **毎日 6:17（日本時間）** に Cloudflare Workers の再ビルドを依頼します。使い始めるには次の 2 つの設定が必要です。
-
-1. **Cloudflare**：**Workers & Pages** → `wit-hub` → **設定 → ビルド → デプロイフック** でフックを作成（名前は任意、ブランチは `main`）し、表示された URL をコピー
-2. **GitHub**：リポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `CLOUDFLARE_DEPLOY_HOOK_URL`、値にコピーした URL を登録
-
-- 登録後、GitHub の **Actions** タブ → 「Daily rebuild (note RSS)」→ **Run workflow** で手動実行すると、すぐに動作を確認できます
-- シークレットが未登録の間は、警告を出して何もせずに終了します
-- 実行時刻を変えるときは、ワークフローの `cron` を書き換えます（UTC 指定。日本時間から 9 時間引いた時刻）
-- デプロイフックの URL を知っている人は誰でもビルドを起動できるため、URL は公開しないでください（漏れた場合は Cloudflare でフックを削除して作り直します）
-- 1 日 1 回のビルド（1 回 1〜2 分程度）なら、Workers Builds 無料プランのビルド時間（月 3,000 分）にも GitHub Actions の無料枠にも十分収まります
+- 読んだ結果は Cloudflare のキャッシュに置き、1 時間は読み直しません。note に公開した記事は、遅くても 1 時間ほどで載ります。間隔は `src/worker.ts` の `FRESH_MS` で変えられます
+- note から読めないときは、前に読めた一覧、それもなければビルド時の一覧を表示します。ページ自体は止まりません
+- note 欄の見た目は `FeedRow.astro` と `PickupCard.astro` で決まります。ビルド時に記事 1 件分のひな型も書き出し、スクリプトはその文字だけを置き換えます。目印が消えた状態ではビルドが失敗します（`astro.config.mjs` の `live-notes-check`）
+- note 欄のあるページを増やすときは、`wrangler.jsonc` の `run_worker_first` にそのパスを足します
+- 手元で動きを見るには、`npm run build` のあとに `npx wrangler dev` を使います（`npm run dev` と `npm run preview` ではビルド時の一覧が出ます）
+- スクリプトを通る表示は、Workers 無料プランの 1 日 10 万リクエストの枠を使います
+- `.github/workflows/daily-rebuild.yml`（毎日の再ビルド）は、この仕組みの前に使う予定だったものです。シークレット `CLOUDFLARE_DEPLOY_HOOK_URL` が未登録なら何もしないため、残っていても影響はなく、削除してもかまいません
 
 ---
 
@@ -176,7 +178,9 @@ src/
   content/articles/       独自記事（Markdown）
   content.config.ts       記事 frontmatter のスキーマ
   data/products.ts        プロダクト情報（一覧・詳細ページ）
-  data/notes.ts           note RSS の取得
+  data/notes.ts           note RSS の取得（ビルド時）
+  lib/live-notes.ts       note 欄の差し替え
+  worker.ts               note 欄を最新にするスクリプト（公開中のサイトで動く）
   layouts/BaseLayout.astro  <head>（meta / OGP / JSON-LD / AdSense）と共通レイアウト
   components/             ヘッダー・フッター・サイドバー・広告枠・カルーセル等
   pages/                  各ページ（robots.txt / ads.txt / rss.xml もここで生成）
@@ -184,7 +188,7 @@ src/
   styles/global.css       デザイントークンと共通スタイル
 public/                   favicon・OGP 既定画像・_headers
 wrangler.jsonc            Cloudflare Workers の配信設定
-.github/workflows/         note 新着を反映する毎日の再ビルド
+.github/workflows/         毎日の再ビルド（現在は不使用）
 ```
 
 ### 生成される主な URL

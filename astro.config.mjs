@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import { SITE } from './src/config/site.ts';
 import { PRODUCT_UPDATED, productUpdatedAt } from './src/data/product-dates.ts';
+import { hasLiveNoteMarks } from './src/lib/live-notes.ts';
 import { rehypeExternalLinks, rehypeInArticleAd } from './src/lib/rehype-plugins.mjs';
 
 /**
@@ -39,6 +40,21 @@ const productLastmods = new Map(
 );
 const latestProduct = latest([...productLastmods.values()]);
 
+/** note 欄の差し替え（src/worker.ts）に必要な目印が消えたまま公開すると、気づかないうちに更新が止まるため、ビルドで確かめます */
+const liveNotesCheck = {
+  name: 'live-notes-check',
+  hooks: {
+    /** @param {{ dir: URL }} options */
+    'astro:build:done': ({ dir }) => {
+      for (const page of ['index.html', 'articles/index.html']) {
+        if (!hasLiveNoteMarks(readFileSync(new URL(page, dir), 'utf8'))) {
+          throw new Error(`[live-notes] ${page} に note 欄を差し替えるための目印がありません（src/lib/live-notes.ts）`);
+        }
+      }
+    },
+  },
+};
+
 // 本番URLは src/config/site.ts の SITE.url で一元管理しています。
 export default defineConfig({
   site: SITE.url,
@@ -54,6 +70,7 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   integrations: [
+    liveNotesCheck,
     sitemap({
       filter: (page) => !/\/404\/?$/.test(page),
       // 記事とプロダクトのページはそれぞれの更新日、一覧とトップは載せているものの最新の日付を lastmod にします
